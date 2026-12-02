@@ -59,7 +59,7 @@ final class SuiteApps {
     }
 
     static void showScan(Context c, boolean on) {
-        if (on && !pdfInstalled(c) && PatronAccess.unlocked()) install(c, PdfHost.APP);
+        if (on && !pdfInstalled(c)) install(c, PdfHost.APP);
         if (pdfInstalled(c)) {
             dropAlias(c);
             Root.run("pm " + (on ? "enable " : "disable-user --user 0 ") + PdfHost.APP);
@@ -75,18 +75,13 @@ final class SuiteApps {
     static void sync(Context c) {
         try {
             if (c == null) return;
-            if (pdfInstalled(c)) { dropAlias(c); return; }
-            if (!PatronAccess.initialized()) return;
             PackageManager pm = c.getPackageManager();
+            ComponentName vpnTile = new ComponentName(c, VpnTile.class);
+            if (pm.getComponentEnabledSetting(vpnTile) != PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+                pm.setComponentEnabledSetting(vpnTile, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP);
+            if (pdfInstalled(c)) { dropAlias(c); return; }
             ComponentName alias = new ComponentName(c.getPackageName(), ALIAS);
             android.content.SharedPreferences p = c.getSharedPreferences("suite_apps", 0);
-            if (!PatronAccess.unlocked()) {
-                if (pm.getComponentEnabledSetting(alias) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
-                    pm.setComponentEnabledSetting(alias, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP);
-                    p.edit().putBoolean("scan_seeded", false).apply();
-                }
-                return;
-            }
             if (!p.getBoolean("scan_seeded", false)) {
                 if (pm.getComponentEnabledSetting(alias) == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
                     pm.setComponentEnabledSetting(alias, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
@@ -273,7 +268,6 @@ final class SuiteApps {
     private static String q(String s) { return "'" + s.replace("'", "'\\''") + "'"; }
 
     static boolean install(Context c, String pkg) {
-        if (!PatronAccess.unlocked()) return false;
         java.io.File dir = unpacked(c);
         if (dir == null) return false;
         java.io.File f = apk(dir, pkg);
@@ -304,7 +298,7 @@ final class SuiteApps {
 
     static void freshen(Context c) {
         try {
-            if (c == null || !PatronAccess.unlocked()) return;
+            if (c == null) return;
             for (String pkg : new String[]{DIALER, PdfHost.APP}) {
                 long have = installedVersion(c, pkg);
                 if (have < 0 || !enabled(c, pkg)) continue;

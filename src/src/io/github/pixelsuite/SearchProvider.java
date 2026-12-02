@@ -45,7 +45,7 @@ public final class SearchProvider extends ContentProvider {
 
     private boolean ready() {
         Context c = getContext();
-        return c != null && allowed() && PixelSearch.active(c) && PatronGate.ok(c);
+        return c != null && allowed() && PixelSearch.active(c);
     }
 
     static String token(Context c) {
@@ -65,7 +65,7 @@ public final class SearchProvider extends ContentProvider {
         Context c = getContext();
         long id = Binder.clearCallingIdentity();
         try {
-            if ("token".equals(method)) { if (PixelSearch.active(c) && PatronGate.ok(c)) out.putString("token", token(c)); }
+            if ("token".equals(method)) { if (PixelSearch.active(c)) out.putString("token", token(c)); }
             else if ("refresh".equals(method)) { if (ready()) { SearchIndex.schedule(c); SearchIndex.refreshSoon(c, 20L * 60 * 1000); } }
             else if ("delete".equals(method) && arg != null) { if (ready()) out.putBoolean("ok", remove(c, arg)); }
             else if ("status".equals(method)) {

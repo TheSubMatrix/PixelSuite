@@ -383,11 +383,11 @@ final class WidgetPanel {
     }
 
     private static boolean homeEnabled(Context c) {
-        return Feature.on(c, KEY) && PatronGate.ok(c);
+        return Feature.on(c, KEY);
     }
 
     private static boolean lockEnabled(Context c) {
-        return Feature.on(c, LOCK_KEY) && PatronGate.ok(c);
+        return Feature.on(c, LOCK_KEY);
     }
 
     private static final String OBSERVERS = "pixelsuite_widget_panel_observers";
@@ -408,13 +408,9 @@ final class WidgetPanel {
                 if (sPanel != null && sPanel.activity == a) sPanel.settingsChanged();
             }
         };
-        ContentObserver patron = new ContentObserver(MAIN) {
-            @Override public void onChange(boolean self) { MAIN.postDelayed(() -> observer.onChange(self), 3100); }
-        };
         for (String key : new String[]{KEY, HEADER_KEY, OPACITY_KEY, SIDE_KEY, NO_GOOGLE_KEY, SurfaceStyle.KEY, SuperDark.KEY})
             a.getContentResolver().registerContentObserver(Settings.Secure.getUriFor(key), false, observer);
-        a.getContentResolver().registerContentObserver(Settings.Secure.getUriFor(PatronGate.KEY), false, patron);
-        Xp.setAdditionalInstanceField(a, OBSERVERS, new ContentObserver[]{observer, patron});
+        Xp.setAdditionalInstanceField(a, OBSERVERS, new ContentObserver[]{observer});
         watchStates(a);
         hookManager(a);
         apply(a);
@@ -1205,7 +1201,6 @@ final class WidgetPanel {
         }
 
         void write() {
-            if (!PatronGate.ok(getContext())) return;
             int now = Math.max(1, Math.min(100, Math.round(at * 100)));
             if (now == written) return;
             written = now;
@@ -1904,10 +1899,7 @@ final class WidgetPanel {
         void scrollToEnd() { scroll.post(() -> scroll.smoothScrollTo(0, range())); }
 
         boolean editAllowed() {
-            if (PatronGate.ok(activity)) return true;
-            if (picker != null) picker.close();
-            if (wiggle) endWiggle(false);
-            return false;
+            return true;
         }
 
         boolean enterWiggle() {
@@ -3841,13 +3833,9 @@ final class WidgetPanel {
             ContentObserver observer = new ContentObserver(MAIN) {
                 @Override public void onChange(boolean self) { try { apply(true); } catch (Throwable t) { Log.w("lock apply", t); } }
             };
-            ContentObserver patron = new ContentObserver(MAIN) {
-                @Override public void onChange(boolean self) { MAIN.postDelayed(() -> observer.onChange(self), 3100); }
-            };
             for (String key : new String[]{LOCK_KEY, LOCK_HEADER_KEY, LOCK_OPACITY_KEY, LOCK_OPEN_KEY, LOCK_SIDE_KEY, SurfaceStyle.KEY, SuperDark.KEY})
                 c.getContentResolver().registerContentObserver(Settings.Secure.getUriFor(key), false, observer);
-            c.getContentResolver().registerContentObserver(Settings.Secure.getUriFor(PatronGate.KEY), false, patron);
-            lockObservers.add(observer); lockObservers.add(patron);
+            lockObservers.add(observer);
             endSession(c, true);
             if (sSetupId < 0) unwatch(c);
             ContentObserver setupResults = new ContentObserver(MAIN) {
@@ -3962,7 +3950,6 @@ final class WidgetPanel {
             if (fpPaused) try { fingerprintBackOnLock(); } catch (Throwable ignored) { }
             Panel p = sPanel;
             if (p == null || wrapper == null) return;
-            if (!PatronGate.ok(p.activity)) { apply(false); return; }
             drawn(false);
 
             try {

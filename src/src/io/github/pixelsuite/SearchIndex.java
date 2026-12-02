@@ -114,7 +114,7 @@ final class SearchIndex {
     }
 
     static void sync(Context c, boolean gone) {
-        if (!PixelSearch.active(c) || !PatronGate.ok(c) || !auto(c)) return;
+        if (!PixelSearch.active(c) || !auto(c)) return;
         SharedPreferences p = prefs(c);
         long last = p.getLong("last", 0);
         if (last == 0 || sRunning) return;
@@ -214,7 +214,7 @@ final class SearchIndex {
     }
 
     static void crawl(Context c) {
-        if (!PixelSearch.active(c) || !PatronGate.ok(c)) return;
+        if (!PixelSearch.active(c)) return;
         synchronized (SearchIndex.class) {
             if (sRunning) return;
             sRunning = true;

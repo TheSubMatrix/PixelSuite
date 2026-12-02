@@ -96,7 +96,6 @@ final class SearchEditor extends Dialog implements Choreographer.FrameCallback {
     }
 
     static void open(SearchDock dock) {
-        if (!PatronGate.ok(dock.getContext())) { SearchDock.ensure(); return; }
         SearchEditor old = shown.get();
         if (old != null && old.isShowing()) return;
         try {
@@ -483,10 +482,7 @@ final class SearchEditor extends Dialog implements Choreographer.FrameCallback {
     }
 
     private boolean allowed() {
-        if (PatronGate.ok(getContext())) return true;
-        close();
-        SearchDock.ensure();
-        return false;
+        return true;
     }
 
     private boolean put(String key, String value) {

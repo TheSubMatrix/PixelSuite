@@ -64,7 +64,6 @@ final class FeedPull extends View implements Choreographer.FrameCallback, Bounce
             if (WidgetPanel.sLock && !PixelSearch.lockOn(c)) return say("off on the lock screen", false);
             if (WidgetPanel.sLock) wake(c);
             SearchOverlay.warm(c);
-            if (!PatronGate.ok(c)) return say("no pass", false);
             if (look == null || !ticking) {
                 look = new PixelSearch.Look(c);
                 bubble = new Bubble(c, look);
@@ -255,7 +254,7 @@ final class FeedPull extends View implements Choreographer.FrameCallback, Bounce
 
     static void openOnHome(Activity a) {
         try {
-            if (!PixelSearch.feedOn(a) || !PatronGate.ok(a) || SearchOverlay.showing()) return;
+            if (!PixelSearch.feedOn(a) || SearchOverlay.showing()) return;
             SearchDock dock = SearchDock.current();
             if (dock == null || dock.getContext() != a) dock = new SearchDock(a);
             View root = a.getWindow().getDecorView();

@@ -76,7 +76,7 @@ final class GoogleFeedAds {
     static boolean enabled(Context c) { return on(c); }
 
     private static boolean on(Context c) {
-        return switchOn(c) && PatronGate.ok(c.getApplicationContext() != null ? c.getApplicationContext() : c);
+        return switchOn(c);
     }
 
     private static boolean switchOn(Context c) {

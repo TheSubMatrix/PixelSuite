@@ -193,7 +193,7 @@ final class ChromeExtensions {
             press = 1f; tap = -1f;
         }
         void refresh() {
-            boolean on = ID.equals(ChromeShield.pinnedId(getContext())) && ChromePatron.ok(getContext());
+            boolean on = ID.equals(ChromeShield.pinnedId(getContext()));
             if (!on) { if (getVisibility() != GONE) { setVisibility(GONE); ChromeShield.toolbarChanged(); } return; }
             if (getVisibility() != VISIBLE) { setVisibility(VISIBLE); drawnSince = false; ChromeShield.toolbarChanged(); }
             invalidate();

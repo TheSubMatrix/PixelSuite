@@ -15,7 +15,6 @@ public final class VpnTile extends TileService {
  @Override public void onDestroy(){PixelVpnService.unwatch(update);super.onDestroy();}
  @Override public void onClick(){
   super.onClick();
-  if(!PixelVpnService.premium(this)){open(new Intent(this,SettingsActivity.class).putExtra("page","vpn"));return;}
   if(PixelVpnService.phoneOn()){PixelVpnService.stop(this);return;}
   if(PixelVpnService.state()!=PixelVpnService.OFF){PixelVpnService.phone(this,PixelVpnService.chosen(this));return;}
   String code=PixelVpnService.chosen(this);
@@ -36,7 +35,7 @@ public final class VpnTile extends TileService {
   tile.setLabel(I18n.cs("VPN"));
   tile.setState(PixelVpnService.phoneOn()?Tile.STATE_ACTIVE:Tile.STATE_INACTIVE);
   int id=getResources().getIdentifier("ic_ps_vpn","drawable",getPackageName());if(id!=0)tile.setIcon(Icon.createWithResource(this,id));
-  String sub=st==PixelVpnService.ON&&PixelVpnService.scope()==PixelVpnService.CHROME_ONLY?"Chrome only":st==PixelVpnService.ON?VpnServers.name(PixelVpnService.country(),""):st==PixelVpnService.CONNECTING?"Connecting…":PixelVpnService.premium(this)?VpnServers.name(PixelVpnService.chosen(this),""):"Patreon";
+  String sub=st==PixelVpnService.ON&&PixelVpnService.scope()==PixelVpnService.CHROME_ONLY?"Chrome only":st==PixelVpnService.ON?VpnServers.name(PixelVpnService.country(),""):st==PixelVpnService.CONNECTING?"Connecting…":VpnServers.name(PixelVpnService.chosen(this),"");
   if(Build.VERSION.SDK_INT>=29)try{Tile.class.getMethod("setSubtitle",CharSequence.class).invoke(tile,sub);}catch(Throwable ignored){}
   tile.updateTile();
  }

@@ -214,7 +214,7 @@ final class SearchDock extends View implements Choreographer.FrameCallback {
                         SearchDock d = WIDGETS.get(v);
                         if (d == null && !ours(v)) return;
                         boolean settled = d != null && d.getParent() == v && v.getChildAt(v.getChildCount() - 1) == d && d.getWidth() == v.getWidth() && d.getHeight() == v.getHeight();
-                        if (settled && PatronGate.ok(v.getContext())) for (int i = 0; i < v.getChildCount(); i++) { View k = v.getChildAt(i); if (k != d && k.getVisibility() == VISIBLE) { settled = false; break; } }
+                        if (settled) for (int i = 0; i < v.getChildCount(); i++) { View k = v.getChildAt(i); if (k != d && k.getVisibility() == VISIBLE) { settled = false; break; } }
                         if (settled) return;
                         v.post(new Runnable() { public void run() { try { adopt(v); } catch (Throwable ignored) { } } });
                     } catch (Throwable ignored) { }
@@ -237,7 +237,6 @@ final class SearchDock extends View implements Choreographer.FrameCallback {
     }
 
     private static Drawable portrait(Context c) {
-        if (!PatronGate.ok(c)) return null;
         SearchDock d = new SearchDock(c, true);
         float den = c.getResources().getDisplayMetrics().density;
         int w = Math.round(330 * den), h = Math.round(Math.max(66, 62 * d.look.height + 6) * den);
@@ -270,12 +269,6 @@ final class SearchDock extends View implements Choreographer.FrameCallback {
         if (!ours(v)) return;
         Context c = v.getContext();
         SearchDock d = WIDGETS.get(v);
-        boolean ok = PatronGate.ok(c);
-        if (!ok) {
-            if (d != null && d.getParent() == v) v.removeView(d);
-            for (int i = 0; i < v.getChildCount(); i++) v.getChildAt(i).setVisibility(VISIBLE);
-            return;
-        }
         if (d == null) {
             d = new SearchDock(c);
             d.widget = true;
@@ -308,7 +301,7 @@ final class SearchDock extends View implements Choreographer.FrameCallback {
 
     static boolean wanted(Context c) {
         try {
-            return PixelSearch.on(c) && PatronGate.ok(c);
+            return PixelSearch.on(c);
         } catch (Throwable t) { return false; }
     }
 
@@ -328,7 +321,7 @@ final class SearchDock extends View implements Choreographer.FrameCallback {
                 ensure(false);
                 try {
                     Context c = ((Activity) p.thisObject).getApplicationContext();
-                    if ((PixelSearch.on(c) || PixelSearch.feedOn(c)) && PatronGate.ok(c)) SearchOverlay.warm(c);
+                    if (PixelSearch.on(c) || PixelSearch.feedOn(c)) SearchOverlay.warm(c);
                 } catch (Throwable ignored) { }
             }
         });
@@ -392,7 +385,7 @@ final class SearchDock extends View implements Choreographer.FrameCallback {
             }
         };
         for (String key : new String[]{PixelSearch.KEY, PixelSearch.THEME_KEY, PixelSearch.COLOR_KEY, PixelSearch.SHELL_KEY, PixelSearch.PILL_KEY, PixelSearch.GLASS_KEY,
-                PixelSearch.SLOTS_KEY, PixelSearch.SCAN_KEY, PixelSearch.COLORFUL_KEY, PixelSearch.WIDTH_KEY, PixelSearch.HEIGHT_KEY, PixelSearch.ASK_KEY, PatronGate.KEY, SuperDark.KEY, SurfaceStyle.KEY, LauncherFeatures.HIDE_SEARCH})
+                PixelSearch.SLOTS_KEY, PixelSearch.SCAN_KEY, PixelSearch.COLORFUL_KEY, PixelSearch.WIDTH_KEY, PixelSearch.HEIGHT_KEY, PixelSearch.ASK_KEY, SuperDark.KEY, SurfaceStyle.KEY, LauncherFeatures.HIDE_SEARCH})
             try { app.getContentResolver().registerContentObserver(Settings.Secure.getUriFor(key), false, o); } catch (Throwable ignored) { }
     }
 
@@ -597,7 +590,7 @@ final class SearchDock extends View implements Choreographer.FrameCallback {
         SearchEditor.open(this);
     }
 
-    void openSearch() { if (PatronGate.ok(getContext())) SearchOverlay.open(this); else ensure(); }
+    void openSearch() { SearchOverlay.open(this); }
 
     void reload() {
         Context c = getContext();
@@ -734,7 +727,7 @@ final class SearchDock extends View implements Choreographer.FrameCallback {
 
     private static void answer(final Context app) {
         final String ask = PixelSearch.string(app, PixelSearch.ASK_KEY);
-        if (ask == null || ask.isEmpty() || !PatronGate.ok(app)) return;
+        if (ask == null || ask.isEmpty()) return;
         final String pkg = ask.split("\\|")[0];
         new Thread(new Runnable() { public void run() {
             ArrayList<String> ids = new ArrayList<String>(), labels = new ArrayList<String>();
@@ -1245,7 +1238,6 @@ final class SearchDock extends View implements Choreographer.FrameCallback {
 
     private void tap(Zone z) {
         Context c = getContext();
-        if (!PatronGate.ok(c)) { ensure(); return; }
         if (z.pill && lead != null && downX >= leadBox.left - dp(10) && downX <= leadBox.right + dp(10) && downY >= leadBox.top - dp(12) && downY <= leadBox.bottom + dp(12)) {
             if ("action".equals(lead.type) && "hearts".equals(lead.value)) { SearchHearts.show(this); return; }
             Rect area = new Rect();

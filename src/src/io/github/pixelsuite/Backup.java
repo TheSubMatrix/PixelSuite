@@ -26,17 +26,6 @@ final class Backup {
             "pixelsuite_dna_status", "pixelsuite_super_dark_blur_off", "pixelsuite_super_dark_turned_dark",
             "pixelsuite_token", "pixelsuite_device_id", "pixelsuite_last_alignment", "pixelsuite_align_pending", "pixelsuite_align_skipped"));
 
-    private static final Set<String> PATREON = new HashSet<String>(Arrays.asList(AdBlock.KEY, GoogleFeedAds.KEY, CallRecording.KEY));
-
-    private static final String[] PATREON_PREFIXES = {"pixelsuite_adblock", "pixelsuite_chrome_", "pixelsuite_dark_pages", "pixelsuite_gboard_",
-            "pixelsuite_search_", "pixelsuite_call_recording", "pixelsuite_scan_", "pixelsuite_vpn", "pixelsuite_google_feed", "pixelsuite_suite_"};
-
-    static boolean patreon(String key) {
-        if (PatronAccess.protectedKey(key) || key.startsWith(WidgetPanel.KEY) || key.startsWith(WidgetPanel.LOCK_KEY)) return true;
-        for (String p : PATREON_PREFIXES) if (key.startsWith(p)) return true;
-        return false;
-    }
-
     static boolean wanted(String key) {
         if (key == null || SKIP.contains(key)) return false;
         if (key.startsWith("pixelsuite_patron") || key.startsWith("pixelsuite_esim")) return false;
@@ -181,13 +170,10 @@ final class Backup {
             deleteAll(tmp);
             if (!tmp.mkdirs() && !tmp.isDirectory()) return false;
             StringBuilder cmd = new StringBuilder();
-            boolean patron = AdBlock.entitled(c);
             JSONObject secure = o.optJSONObject("secure");
             if (secure != null) for (Iterator<String> it = secure.keys(); it.hasNext(); ) {
                 String key = it.next();
                 if (!wanted(key) || !key.matches("[A-Za-z0-9_.]+")) continue;
-                if (!patron && PATREON.contains(key)) { cmd.append("settings put secure ").append(key).append(" 0;\n"); continue; }
-                if (!patron && patreon(key)) continue;
                 cmd.append("settings put secure ").append(key).append(' ').append(quote(secure.optString(key))).append(";\n");
             }
             Map<String, StringBuilder> perPkg = new LinkedHashMap<String, StringBuilder>();
@@ -220,10 +206,6 @@ final class Backup {
             cmd.append("true");
             boolean ok = Root.run(cmd.toString()) != null;
             if (ok) restoreArcade(c, o.optJSONObject("arcade"));
-            if (!patron) {
-                try { AdBlock.stop(c); } catch (Throwable ignored) { }
-                try { PatronAccess.reconcile(c); } catch (Throwable ignored) { }
-            }
             return ok;
         } catch (Throwable t) {
             return false;

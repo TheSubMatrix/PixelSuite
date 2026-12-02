@@ -129,7 +129,7 @@ final class MiscAppPicker {
     }
     private void save() {
         if(!loaded||saving)return;
-        if(PatronAccess.protectedKey(key)&&!PatronAccess.allowed(activity,key)){dialog.dismiss();PatronPaper.open(activity,0,null);return;}saving=true;dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(false);dialog.setCancelable(false);dialog.setCanceledOnTouchOutside(false);
+        saving=true;dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(false);dialog.setCancelable(false);dialog.setCanceledOnTouchOutside(false);
         search.setEnabled(false);filter.setEnabled(false);if(selectAll!=null)selectAll.setEnabled(false);adapter.notifyDataSetChanged();status.setText(I18n.cs("Saving…"));
         final Set<String> next=new TreeSet<String>(selected),changed=MiscOptions.changed(original,next);
         io.execute(new Runnable(){public void run(){

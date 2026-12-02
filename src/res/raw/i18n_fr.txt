@@ -2188,3 +2188,6 @@ Hold the home screen and choose Pixel Suite settings.	Maintenez l'écran d'accue
 One panel	Un seul panneau
 Show hold menus as one panel instead of Pixel Launcher's separate cards.	Affiche les menus d'appui prolongé dans un seul panneau au lieu des cartes séparées du Lanceur Pixel.
 With One panel off, an app's shortcuts get their own card when they aren't hidden.	Quand Un seul panneau est désactivé, les raccourcis d'une appli ont leur propre carte s'ils ne sont pas masqués.
+Apps & Tools	Applis et outils
+About	À propos
+Setup and backup	Configuration et sauvegarde

@@ -64,9 +64,7 @@ final class ChromeVpn {
     static void unwatch(Runnable r) { sListeners.remove(r); }
 
     static boolean premium() {
-        Bundle b = sState;
-        if (b != null) return b.getBoolean("premium");
-        try { return sApp != null && PatronGate.ok(sApp); } catch (Throwable t) { return false; }
+        return true;
     }
 
     static boolean chromeOn() {

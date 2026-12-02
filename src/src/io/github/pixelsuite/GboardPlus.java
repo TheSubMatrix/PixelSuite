@@ -274,16 +274,8 @@ final class GboardPlus {
             return w == null || w.getWindow() == null ? null : w.getWindow().peekDecorView();
         } catch (Throwable t) { return null; }
     }
-    private static volatile boolean sPremium;
-    private static volatile long sPremiumUntil;
     static boolean premium() {
-        long now = android.os.SystemClock.elapsedRealtime();
-        if (now < sPremiumUntil) return sPremium;
-        boolean ok = false;
-        try { Context c = app(); ok = c != null && PatronGate.ok(c); } catch (Throwable ignored) { }
-        sPremium = ok;
-        sPremiumUntil = now + 30000L;
-        return ok;
+        return app() != null;
     }
     static String gboardClass(Context c, String what, String literal) throws Throwable { return Shortcuts.cachedClass(c, what, literal); }
 
@@ -355,7 +347,7 @@ final class GboardPlus {
             Context c = app();
             if (c == null) return null;
             String v = Settings.Secure.getString(c.getContentResolver(), KEY_BAR);
-            if (v == null || v.indexOf(':') <= 0 || !PatronGate.ok(c)) return null;
+            if (v == null || v.indexOf(':') <= 0) return null;
             return v;
         } catch (Throwable t) { return null; }
     }
@@ -404,7 +396,7 @@ final class GboardPlus {
                 if (!(p.thisObject instanceof InputMethodService)) return;
                 if (GboardMain.off()) {
                     final InputMethodService kept = (InputMethodService) p.thisObject;
-                    if (!sClipsKept && GboardMain.turnedOff() && PatronGate.ok(kept)) {
+                    if (!sClipsKept && GboardMain.turnedOff()) {
                         sClipsKept = true;
                         new Thread(new Runnable() { public void run() {
                             try { GboardClipAll.prepare(kept, cl); } catch (Throwable t) { Log.w("clip unlimited", t); }
@@ -416,10 +408,10 @@ final class GboardPlus {
                 sCustomizing = false; sCustAt = 0;
                 try { if (on(KEY_SHORTCUTS) || barChoice() != null) Shortcuts.prepare((InputMethodService) p.thisObject, cl); } catch (Throwable t) { Log.w("shortcuts", t); }
                 final InputMethodService ims = (InputMethodService) p.thisObject;
-                if (!sDictationReady && on(KEY_DICTATION) && PatronGate.ok(ims) && cached(ims, "jetsonflag", "jetsonreader1", "jetsonreader2", "jetsonreader3", "accessorygate", "agentic")) {
+                if (!sDictationReady && on(KEY_DICTATION) && cached(ims, "jetsonflag", "jetsonreader1", "jetsonreader2", "jetsonreader3", "accessorygate", "agentic")) {
                     try { prepareDictationFlag(ims, cl); } catch (Throwable t) { android.util.Log.w(VOICE_TAG, "toolbar dictation at start: " + t); }
                 }
-                if (!sLateHooks && PatronGate.ok(ims)) {
+                if (!sLateHooks) {
                     sLateHooks = true;
                     new Thread(new Runnable() { public void run() {
                         try { prepareRowsClicks(ims, cl); } catch (Throwable t) { Log.w("toolbar taps", t); }

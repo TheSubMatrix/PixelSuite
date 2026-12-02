@@ -2188,3 +2188,6 @@ Hold the home screen and choose Pixel Suite settings.	ホーム画面を長押�
 One panel	1 つのパネル
 Show hold menus as one panel instead of Pixel Launcher's separate cards.	長押しメニューを Pixel ランチャーの別々のカードではなく、1 つのパネルで表示します。
 With One panel off, an app's shortcuts get their own card when they aren't hidden.	「1 つのパネル」がオフのとき、アプリのショートカットは非表示でなければ専用のカードに表示されます。
+Apps & Tools	アプリとツール
+About	概要
+Setup and backup	設定とバックアップ

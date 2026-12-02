@@ -18,7 +18,6 @@ final class ChromeFeedSpinner {
     private static final Map<View, Boolean> sHidden = new WeakHashMap<View, Boolean>();
 
     static void watch(final Activity a) {
-        if (!ChromePatron.ok(a)) return;
         final View decor = a.getWindow().getDecorView();
         if (Xp.getAdditionalInstanceField(decor, "pixelsuite_feed_spinner") != null) return;
         ViewTreeObserver.OnPreDrawListener l = new ViewTreeObserver.OnPreDrawListener() {

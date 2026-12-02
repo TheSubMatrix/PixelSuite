@@ -30,10 +30,9 @@ public final class PdfLink extends ContentProvider {
         if (c == null || !trusted(c)) return out;
         long id = Binder.clearCallingIdentity();
         try {
-            boolean ok = PatronGate.ok(c);
             out.putBoolean("linked", true);
-            if ("pass".equals(method)) out.putBoolean("ok", ok);
-            else if ("files".equals(method) && ok) out.putBoolean("ok", Root.run("appops set " + PdfHost.APP + " MANAGE_EXTERNAL_STORAGE allow; true") != null);
+            if ("pass".equals(method)) out.putBoolean("ok", true);
+            else if ("files".equals(method)) out.putBoolean("ok", Root.run("appops set " + PdfHost.APP + " MANAGE_EXTERNAL_STORAGE allow; true") != null);
         } catch (Throwable ignored) {
         } finally { Binder.restoreCallingIdentity(id); }
         return out;

@@ -2188,3 +2188,6 @@ Hold the home screen and choose Pixel Suite settings.	לוחצים לחיצה א
 One panel	לוח אחד
 Show hold menus as one panel instead of Pixel Launcher's separate cards.	הצגת תפריטי הלחיצה הארוכה בלוח אחד במקום הכרטיסים הנפרדים של משגר Pixel.
 With One panel off, an app's shortcuts get their own card when they aren't hidden.	כש״לוח אחד״ כבוי, קיצורי הדרך של אפליקציה מופיעים בכרטיס משלהם, אלא אם הם מוסתרים.
+Apps & Tools	אפליקציות וכלים
+About	מידע
+Setup and backup	הגדרה וגיבוי

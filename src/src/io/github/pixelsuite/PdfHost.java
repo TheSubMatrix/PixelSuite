@@ -15,7 +15,7 @@ final class PdfHost {
     private static float rimRadius;
     private static boolean rimDark;
 
-    static boolean ok(Context c) { return PatronGate.ok(c); }
+    static boolean ok(Context c) { return true; }
 
     static void locked(Context c) { }
 

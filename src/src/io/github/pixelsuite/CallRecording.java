@@ -147,7 +147,7 @@ final class CallRecording {
         Context c = app(); if (c == null) return null;
         try { return Settings.Secure.getString(c.getContentResolver(), key); } catch (Throwable t) { return null; }
     }
-    static boolean on() { return "1".equals(setting(KEY)) && PatronGate.ok(app()); }
+    static boolean on() { return "1".equals(setting(KEY)); }
     static String quality() {
         String q = setting(QUALITY_KEY);
         return QUALITY_STANDARD.equals(q) || QUALITY_LOSSLESS.equals(q) ? q : QUALITY_HD;

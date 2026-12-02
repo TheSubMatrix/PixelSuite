@@ -31,14 +31,12 @@ public final class VpnProvider extends ContentProvider {
         try{
             if("chrome".equals(method)){
                 boolean on=extras!=null&&extras.getBoolean("on");
-                if(!PixelVpnService.premium(c))return state(c);
                 if(on&&VpnService.prepare(c)!=null){Bundle b=state(c);b.putBoolean("consent",true);return b;}
                 try{PixelVpnService.chrome(c,on,PixelVpnService.chosen(c),chrome);}
                 catch(Throwable blocked){Bundle b=state(c);b.putBoolean("consent",true);return b;}
                 return state(c);
             }
             if("country".equals(method)&&arg!=null){
-                if(!PixelVpnService.premium(c))return state(c);
                 try{PixelVpnService.switchCountry(c,arg);}catch(Throwable blocked){Bundle b=state(c);b.putBoolean("consent",true);return b;}
                 return state(c);
             }
@@ -58,7 +56,7 @@ public final class VpnProvider extends ContentProvider {
 
     static Bundle state(Context c){
         Bundle b=new Bundle();
-        b.putBoolean("premium",PixelVpnService.premium(c));
+        b.putBoolean("premium",true);
         b.putInt("state",PixelVpnService.state());
         b.putInt("scope",PixelVpnService.scope());
         b.putBoolean("chromeOn",PixelVpnService.chromeOn());

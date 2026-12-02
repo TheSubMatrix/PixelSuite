@@ -42,7 +42,6 @@ public final class PixelVpnService extends VpnService {
     static SharedPreferences prefs(Context c){return c.getSharedPreferences(PREFS,0);}
     static String chosen(Context c){return prefs(c).getString("country","US");}
     static void choose(Context c,String code){prefs(c).edit().putString("country",code).apply();changed(c);}
-    static boolean premium(Context c){try{return PatronGate.ok(c);}catch(Throwable t){return false;}}
 
     private static void changed(final Context c){
         MAIN.post(new Runnable(){public void run(){for(Runnable r:sListeners)r.run();}});
@@ -89,7 +88,6 @@ public final class PixelVpnService extends VpnService {
         String action=intent==null?null:intent.getAction();
         if(ACTION_STOP.equals(action)){disconnect("Disconnected",true);return START_NOT_STICKY;}
         if(intent!=null&&intent.hasExtra(EXTRA_CHROME))sChrome=intent.getStringExtra(EXTRA_CHROME);
-        if(!premium(this)){fail("VPN is a Patreon feature");stopSelf();return START_NOT_STICKY;}
         if(ACTION_SCOPE.equals(action)&&sState!=OFF){
             final int scope=intent.getIntExtra(EXTRA_SCOPE,PHONE);if(scope==sScope)return START_STICKY;
             sScope=scope;changed(this);note();
@@ -276,10 +274,6 @@ public final class PixelVpnService extends VpnService {
             try{while(current(id)&&!c.closed()){
                 Thread.sleep(15000);
                 if(!current(id)||c.closed())return;
-                if(!PatronGate.ok(PixelVpnService.this)){
-                    MAIN.post(() -> stopWithoutPass(id));
-                    return;
-                }
                 long idle=SystemClock.elapsedRealtime()-c.lastRx;
                 if(idle>75000){lost(id,"Server stopped answering");return;}
                 if(idle>20000)try{c.echo();}catch(IOException e){lost(id,"Connection lost");return;}}}
@@ -287,11 +281,6 @@ public final class PixelVpnService extends VpnService {
         }},"PixelSuite-VPN-keepalive");keepAlive.setDaemon(true);keepAlive.start();
         sServerCode=t.server.code;
         sState=ON;sSince=System.currentTimeMillis();
-        MAIN.postDelayed(new Runnable(){public void run(){
-            if(!current(id)||sState!=ON)return;
-            if(!PatronGate.ok(PixelVpnService.this)){stopWithoutPass(id);return;}
-            MAIN.postDelayed(this,10000L);
-        }},10000L);
         sDetail=c.protocol()+" · "+t.server.host+" · "+(t.rtt>0?t.rtt+" ms":c.localIp);
         changed(this);note();
     }
@@ -377,16 +366,9 @@ public final class PixelVpnService extends VpnService {
         return sp==53&&dp==port;
     }
 
-    private void stopWithoutPass(int id){
-        if(!current(id)||sState==OFF)return;
-        fail("VPN is a Patreon feature");
-        stopSelf();
-    }
-
     private void lost(final int id,final String why){
         MAIN.post(new Runnable(){public void run(){
             if(!current(id)||sState==OFF)return;
-            if(!PatronGate.ok(PixelVpnService.this)){stopWithoutPass(id);return;}
             if(sState==ON&&sCountry!=null){start(sCountry);sDetail="Reconnecting… ("+why+")";changed(PixelVpnService.this);}
             else{fail(why);stopSelf();}
         }});

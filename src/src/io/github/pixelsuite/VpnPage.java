@@ -65,16 +65,7 @@ final class VpnPage {
         showStatus();showCountries();load(false);
     }
 
-    private boolean premium(){return PixelVpnService.premium(a);}
-
-    private boolean allowAction(){
-        if(premium())return true;
-        PatronPaper.open(a,0,null);
-        return false;
-    }
-
     private void toggle(){
-        if(!allowAction())return;
         if(PixelVpnService.state()!=PixelVpnService.OFF){
             if(PixelVpnService.scope()==PixelVpnService.CHROME_ONLY)PixelVpnService.phone(a,PixelVpnService.chosen(a));else PixelVpnService.stop(a);
             return;}
@@ -88,7 +79,6 @@ final class VpnPage {
     }
 
     private void pick(String code){
-        if(!allowAction())return;
         PixelVpnService.switchCountry(a,code);
         showCountries();showStatus();
     }
@@ -106,8 +96,8 @@ final class VpnPage {
         }else{
             String error=PixelVpnService.error();
             status.setText(I18n.cs(error!=null?"Couldn't connect":"Not connected"));
-            summary.setText(I18n.cs(error!=null?error:premium()?VpnServers.flag(PixelVpnService.chosen(a))+"  "+place+" is selected":"VPN is part of Patreon premium"));
-            button.setText(I18n.cs(premium()?"Connect":"Unlock with Patreon"));
+            summary.setText(I18n.cs(error!=null?error:VpnServers.flag(PixelVpnService.chosen(a))+"  "+place+" is selected"));
+            button.setText(I18n.cs("Connect"));
         }
         GradientDrawable pill=new GradientDrawable();pill.setCornerRadius(dp(26));
         off.setVisibility(st!=PixelVpnService.OFF&&PixelVpnService.scope()==PixelVpnService.CHROME_ONLY?View.VISIBLE:View.GONE);
@@ -117,7 +107,6 @@ final class VpnPage {
     }
 
     private void load(final boolean force){
-        if(force&&!allowAction())return;
         if(loading)return;loading=true;if(force)updated.setText(I18n.cs("Refreshing…"));
         new Thread(new Runnable(){public void run(){
             String error=null;

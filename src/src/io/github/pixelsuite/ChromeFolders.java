@@ -1191,9 +1191,7 @@ final class ChromeFolders {
     private static Panel sOpen;
 
     private static boolean folderAllowed(Context c) {
-        if (PatronGate.ok(c)) return true;
-        if (sOpen != null) sOpen.revoke();
-        return false;
+        return true;
     }
 
     private static void open(FolderTile v) {
@@ -1803,7 +1801,7 @@ final class ChromeFolders {
         }
 
         void endDrag(boolean drop) {
-            endDrag(drop, PatronGate.ok(panel.a));
+            endDrag(drop, true);
         }
 
         void endDrag(boolean drop, boolean keepOrder) {

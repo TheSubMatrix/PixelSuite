@@ -2188,3 +2188,6 @@ Hold the home screen and choose Pixel Suite settings.	Ana ekranı basılı tutup
 One panel	Tek panel
 Show hold menus as one panel instead of Pixel Launcher's separate cards.	Basılı tutma menülerini Pixel Başlatıcı'nın ayrı kartları yerine tek panelde gösterin.
 With One panel off, an app's shortcuts get their own card when they aren't hidden.	Tek panel kapalıyken, bir uygulamanın kısayolları gizli değilse kendi kartında görünür.
+Apps & Tools	Uygulamalar ve Araçlar
+About	Hakkında
+Setup and backup	Kurulum ve yedekleme

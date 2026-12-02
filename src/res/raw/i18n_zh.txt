@@ -2188,3 +2188,6 @@ Hold the home screen and choose Pixel Suite settings.	按住主屏幕，然后�
 One panel	单一面板
 Show hold menus as one panel instead of Pixel Launcher's separate cards.	将长按菜单显示为一个面板，而不是 Pixel 启动器的独立卡片。
 With One panel off, an app's shortcuts get their own card when they aren't hidden.	关闭“单一面板”时，未隐藏的应用快捷方式会显示在单独的卡片中。
+Apps & Tools	应用和工具
+About	关于
+Setup and backup	设置和备份

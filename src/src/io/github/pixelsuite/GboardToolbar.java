@@ -30,9 +30,8 @@ final class GboardToolbar {
         try {
             Context c = (Context) Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null);
             if (c == null) return false;
-            v = PatronGate.ok(c);
-            sOn = v;
-            return v;
+            sOn = true;
+            return true;
         } catch (Throwable t) { return false; }
     }
 }

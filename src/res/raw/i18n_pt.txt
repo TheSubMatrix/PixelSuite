@@ -2188,3 +2188,6 @@ Hold the home screen and choose Pixel Suite settings.	Toque e segure a tela inic
 One panel	Um painel
 Show hold menus as one panel instead of Pixel Launcher's separate cards.	Mostra os menus ao tocar e segurar em um só painel, em vez dos cards separados do Inicializador Pixel.
 With One panel off, an app's shortcuts get their own card when they aren't hidden.	Com Um painel desligado, os atalhos de um app ficam em um card próprio quando não estão ocultos.
+Apps & Tools	Apps e ferramentas
+About	Sobre
+Setup and backup	Configuração e backup

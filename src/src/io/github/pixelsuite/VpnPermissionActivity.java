@@ -12,7 +12,6 @@ public final class VpnPermissionActivity extends Activity {
   super.onCreate(b);Rtl.activity(this);
   code=getIntent().getStringExtra(PixelVpnService.EXTRA_COUNTRY);if(code==null)code=PixelVpnService.chosen(this);
   scope=getIntent().getIntExtra(PixelVpnService.EXTRA_SCOPE,PixelVpnService.PHONE);chrome=getIntent().getStringExtra(PixelVpnService.EXTRA_CHROME);
-  if(!PixelVpnService.premium(this)){startActivity(new Intent(this,SettingsActivity.class).putExtra("page","vpn"));finish();return;}
   Intent consent=VpnService.prepare(this);
   if(consent==null){go();return;}
   try{startActivityForResult(consent,1);}catch(Exception e){Toast.makeText(this,I18n.cs("Couldn't ask for VPN permission"),Toast.LENGTH_SHORT).show();finish();}

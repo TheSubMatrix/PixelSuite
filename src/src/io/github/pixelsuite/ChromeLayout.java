@@ -296,7 +296,7 @@ final class ChromeLayout {
                     .append(", one way ").append(sNavDirected == null ? (shapes > 1 ? shapes + " candidates" : "none") : sNavDirected.getName())
                     .append(", whole ").append(sNavFull == null ? "none" : sNavFull.getName());
         } catch (Throwable t) { why.append(t); }
-        Xp.Callback cb = new Xp.Callback() { @Override protected void afterHookedMethod(Xp.Param p) { if (!ChromePatron.ok(null)) return; navEvent(p); navChanged(); } };
+        Xp.Callback cb = new Xp.Callback() { @Override protected void afterHookedMethod(Xp.Param p) { navEvent(p); navChanged(); } };
         for (String n : new String[]{"navigationEntryCommitted", "navigationEntriesDeleted", "navigationEntriesChanged", "didFinishNavigationInPrimaryMainFrame", "didFinishNavigationNoop", "onVisibilityChanged", "wasShown"}) {
             try { Xp.hookAllMethods(proxy, n, cb); } catch (Throwable ignored) { }
         }
@@ -610,18 +610,9 @@ final class ChromeLayout {
         return enabled(c);
     }
 
-    private static volatile long premiumUntil;
-    private static volatile boolean premiumAllowed;
-
     static boolean enabled(Context c) {
         try {
-            if (Settings.Secure.getInt(c.getContentResolver(), KEY, 0) != 1) return false;
-            long now = android.os.SystemClock.uptimeMillis();
-            if (now >= premiumUntil) {
-                premiumAllowed = PatronGate.ok(c);
-                premiumUntil = now + 30000;
-            }
-            return premiumAllowed;
+            return Settings.Secure.getInt(c.getContentResolver(), KEY, 0) == 1;
         } catch (Throwable t) { return false; }
     }
 

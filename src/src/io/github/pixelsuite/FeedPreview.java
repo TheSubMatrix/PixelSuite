@@ -150,10 +150,7 @@ final class FeedPreview extends View implements Choreographer.FrameCallback {
 
     private void load() {
         boolean home = mode == HOME;
-
-        boolean demo = false;
-        try { demo = !PatronAccess.allowed(getContext(), home ? WidgetPanel.KEY : WidgetPanel.LOCK_KEY); } catch (Throwable ignored) { }
-        on = demo || read(home ? WidgetPanel.KEY : WidgetPanel.LOCK_KEY, 0) == 1;
+        on = read(home ? WidgetPanel.KEY : WidgetPanel.LOCK_KEY, 0) == 1;
         other = read(home ? WidgetPanel.SIDE_KEY : WidgetPanel.LOCK_SIDE_KEY, 0) == 1;
         keepGoogle = !home || read(WidgetPanel.NO_GOOGLE_KEY, 0) == 0;
         noHeader = read(home ? WidgetPanel.HEADER_KEY : WidgetPanel.LOCK_HEADER_KEY, 0) == 1;

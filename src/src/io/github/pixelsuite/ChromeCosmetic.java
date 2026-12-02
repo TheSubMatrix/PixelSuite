@@ -73,8 +73,7 @@ final class ChromeCosmetic {
     private static void inject(Object proxy) throws Throwable {
         Context app = (Context) Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null);
         if (app == null) return;
-        String set = Settings.Secure.getString(app.getContentResolver(), AdBlock.KEY);
-        boolean on = (set == null ? Defaults.legacy() : !"0".equals(set)) && PatronGate.ok(app);
+        boolean on = true;
         Object wc = webContents(proxy);
         if (wc == null) return;
         String host = host(wc);

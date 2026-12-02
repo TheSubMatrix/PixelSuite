@@ -62,7 +62,6 @@ final class AdBlock {
 
     static Result setHosts(Context c, boolean on) {
         Result r = new Result();
-        if (on && !entitled(c)) { r.message = "The Ad blocker is part of Pixel Suite's Patreon features"; return r; }
         if (Root.run("settings put secure " + HOSTS_KEY + (on ? " 1" : " 0")) == null) { r.message = "Root access is needed"; return r; }
         if (!on) { removeModule(c); r.ok = true; return r; }
         return isOn() ? update(c) : setEnabled(c, true);
@@ -83,26 +82,12 @@ final class AdBlock {
         int v = extras == null ? -1 : extras.getInt("value", -1);
         if (!ChromeShield.KEY_ON.equals(key) || (v != 0 && v != 1)) throw new IllegalArgumentException("Invalid Ad Blocker setting");
         android.os.Bundle out = new android.os.Bundle();
-        out.putBoolean("ok", PatronGate.ok(c) && Root.run("settings put secure " + key + " " + v) != null);
+        out.putBoolean("ok", Root.run("settings put secure " + key + " " + v) != null);
         return out;
-    }
-
-    static boolean entitled(Context c) {
-        try {
-            List<String> out = Root.run("settings get secure " + PatronGate.KEY);
-            return out != null && !out.isEmpty() && PatronGate.passOk(c, out.get(0));
-        } catch (Throwable t) {
-            return false;
-        }
     }
 
     static Result setEnabled(Context c, boolean on) {
         Result r = new Result();
-        if (on && !entitled(c)) {
-            cancel(c);
-            r.message = "The Ad blocker is part of Pixel Suite's Patreon features";
-            return r;
-        }
         if (Root.run("settings put secure " + KEY + (on ? " 1" : " 0")) == null) {
             r.message = "Root access is needed";
             return r;
@@ -119,7 +104,7 @@ final class AdBlock {
     }
 
     static void ensure(Context c) {
-        if (!isOn() || !entitled(c)) { stop(c); return; }
+        if (!isOn()) { stop(c); return; }
         if (hostsOn() && removedByUser(c)) Root.run("settings put secure " + HOSTS_KEY + " 0");
         schedule(c);
         boolean hosts = hostsOn();
@@ -140,7 +125,6 @@ final class AdBlock {
 
     static Result update(Context c) {
         Result r = new Result();
-        if (!entitled(c)) { stop(c); r.message = "The Ad blocker is part of Pixel Suite's Patreon features"; return r; }
         Set<String> domains = new LinkedHashSet<String>(240000);
         int listsOk = 0;
         for (String url : LISTS) if (download(url, domains)) listsOk++;

@@ -28,10 +28,9 @@ final class AdBlockCard extends LinearLayout implements SharedPreferences.OnShar
     private final SharedPreferences prefs;
     private final int ink,secondary;
     private boolean attached,busy,switching;
-    private final Runnable entitlement=new Runnable(){public void run(){refresh();}};
 
     static synchronized void start(Context context){
-        if(!PatronAccess.unlocked()||started)return;started=true;
+        if(started)return;started=true;
         final Context app=context.getApplicationContext();
         WORK.execute(new Runnable(){public void run(){
             if(!AdBlock.isOn()||app.getSharedPreferences("pixelsuite_adblock",0).getInt("domains",0)==0){
@@ -62,7 +61,7 @@ final class AdBlockCard extends LinearLayout implements SharedPreferences.OnShar
         every=new Switch(c);SwitchStyle.apply(every,accent,trackOff,onAccent,secondary);every.setContentDescription(I18n.cs("Block ads in every app"));
         LayoutParams switchLayout=new LayoutParams(-2,-2);switchLayout.leftMargin=dp(12);everyRow.addView(every,switchLayout);
         every.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener(){public void onCheckedChanged(android.widget.CompoundButton b,boolean on){if(!switching)setEvery(on);}});
-        everyRow.setOnClickListener(new OnClickListener(){public void onClick(View v){if(every.isEnabled())every.toggle();else PatronPaper.open((android.app.Activity)getContext(),0,null);}});
+        everyRow.setOnClickListener(new OnClickListener(){public void onClick(View v){if(every.isEnabled())every.toggle();}});
         addView(everyRow,new LayoutParams(-1,-2));
         update=label("Update lists",15,ink,true);update.setGravity(Gravity.CENTER);update.setPadding(dp(16),dp(12),dp(16),dp(12));update.setMinimumHeight(dp(48));
         GradientDrawable button=new GradientDrawable();button.setColor(FrostedSurface.dark(c)?0xff303137:0xffe6eaf0);button.setCornerRadius(dp(24));update.setBackground(button);
@@ -76,22 +75,21 @@ final class AdBlockCard extends LinearLayout implements SharedPreferences.OnShar
     }
     private TextView label(String value,int size,int color,boolean bold){TextView v=new TextView(getContext());v.setText(I18n.cs(value));v.setTextSize(size);v.setTextColor(color);v.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));return v;}
     private int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
-    @Override protected void onAttachedToWindow(){super.onAttachedToWindow();attached=true;PatronAccess.watch(entitlement);prefs.registerOnSharedPreferenceChangeListener(this);refresh();}
-    @Override protected void onDetachedFromWindow(){attached=false;PatronAccess.unwatch(entitlement);prefs.unregisterOnSharedPreferenceChangeListener(this);super.onDetachedFromWindow();}
+    @Override protected void onAttachedToWindow(){super.onAttachedToWindow();attached=true;start(getContext());prefs.registerOnSharedPreferenceChangeListener(this);refresh();}
+    @Override protected void onDetachedFromWindow(){attached=false;prefs.unregisterOnSharedPreferenceChangeListener(this);super.onDetachedFromWindow();}
     @Override public void onSharedPreferenceChanged(SharedPreferences p,String key){refresh();}
     private void refresh(){
         if(!attached)return;
-        if(!PatronAccess.unlocked()){status.setText(I18n.cs("Unlock with Patreon"));warning.setVisibility(GONE);update.setText(I18n.cs("Update lists"));update.setAlpha(.4f);showEvery(false,false);invalidateMark(this);return;}update.setAlpha(1f);invalidateMark(this);
+        update.setAlpha(1f);invalidateMark(this);
         WORK.execute(new Runnable(){public void run(){
             final boolean hosts=AdBlock.hostsOn();
             final String value=AdBlock.status(getContext());
             final String conflict=hosts&&AdBlock.otherBlocker()?"AdAway or Systemless hosts is also on. Use only one blocker.":null;
-            post(new Runnable(){public void run(){if(!attached)return;if(!PatronAccess.unlocked()){refresh();return;}status.setText(I18n.cs(value));String message=conflict!=null?conflict:hosts?restartNote:null;warning.setText(I18n.cs(message));warning.setVisibility(message==null?GONE:VISIBLE);if(!busy)showEvery(hosts,true);}});
+            post(new Runnable(){public void run(){if(!attached)return;status.setText(I18n.cs(value));String message=conflict!=null?conflict:hosts?restartNote:null;warning.setText(I18n.cs(message));warning.setVisibility(message==null?GONE:VISIBLE);if(!busy)showEvery(hosts,true);}});
         }});
     }
     private void showEvery(boolean on,boolean enabled){switching=true;every.setChecked(on);switching=false;every.setEnabled(enabled);everyRow.setAlpha(enabled?1f:.4f);}
     private void setEvery(final boolean on){
-        if(!PatronAccess.unlocked()){showEvery(false,false);PatronPaper.open((android.app.Activity)getContext(),0,null);return;}
         if(busy){showEvery(!on,true);return;}busy=true;every.setEnabled(false);
         final Context app=getContext().getApplicationContext();
         WORK.execute(new Runnable(){public void run(){
@@ -101,7 +99,6 @@ final class AdBlockCard extends LinearLayout implements SharedPreferences.OnShar
         }});
     }
     private void updateLists(){
-        if(!PatronAccess.unlocked()){PatronPaper.open((android.app.Activity)getContext(),0,null);return;}
         if(busy)return;busy=true;update.setEnabled(false);update.setText(I18n.cs("Updating…"));
         final Context app=getContext().getApplicationContext();
         WORK.execute(new Runnable(){public void run(){
@@ -129,16 +126,16 @@ final class AdBlockCard extends LinearLayout implements SharedPreferences.OnShar
             shield.cubicTo(43,38,53,35,64,28);shield.close();
             check.moveTo(49,64);check.lineTo(60,75);check.lineTo(80,53);
         }
-        private void motion(){boolean active=isAttachedToWindow()&&hasWindowFocus()&&getWindowVisibility()==VISIBLE&&PatronAccess.unlocked()&&PatronPaper.motion(getContext());if(!active){if(shine!=null){shine.cancel();shine=null;}return;}if(shine!=null)return;shine=android.animation.ValueAnimator.ofFloat(0,1);shine.setDuration(6500);shine.setRepeatCount(-1);shine.setInterpolator(new android.view.animation.LinearInterpolator());shine.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener(){public void onAnimationUpdate(android.animation.ValueAnimator a){progress=(Float)a.getAnimatedValue();invalidate();}});shine.start();}
+        private void motion(){boolean active=isAttachedToWindow()&&hasWindowFocus()&&getWindowVisibility()==VISIBLE&&AppMotion.enabled(getContext());if(!active){if(shine!=null){shine.cancel();shine=null;}return;}if(shine!=null)return;shine=android.animation.ValueAnimator.ofFloat(0,1);shine.setDuration(6500);shine.setRepeatCount(-1);shine.setInterpolator(new android.view.animation.LinearInterpolator());shine.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener(){public void onAnimationUpdate(android.animation.ValueAnimator a){progress=(Float)a.getAnimatedValue();invalidate();}});shine.start();}
         @Override protected void onDetachedFromWindow(){AppMotion.unwatch(motionChanged);if(shine!=null){shine.cancel();shine=null;}super.onDetachedFromWindow();}
         @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);motion();}
         @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);motion();}
         @Override protected void onDraw(Canvas canvas){motion();
             super.onDraw(canvas);float scale=Math.min(getWidth(),getHeight())/128f;
             canvas.save();canvas.translate((getWidth()-128*scale)/2,(getHeight()-128*scale)/2);canvas.scale(scale,scale);
-            paint.setStyle(Paint.Style.FILL);paint.setColor(PatronAccess.unlocked()?SectionColors.background(1,FrostedSurface.dark(getContext())):FrostedSurface.dark(getContext())?0xff343438:0xffdddddf);
+            paint.setStyle(Paint.Style.FILL);paint.setColor(SectionColors.background(1,FrostedSurface.dark(getContext())));
             canvas.drawCircle(64,64,59,paint);
-            paint.setColor(PatronAccess.unlocked()?SectionColors.ink(1):0xff88888c);paint.setStyle(Paint.Style.STROKE);
+            paint.setColor(SectionColors.ink(1));paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(5);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeJoin(Paint.Join.ROUND);
             canvas.drawPath(shield,paint);paint.setStrokeWidth(6);canvas.drawPath(check,paint);
             if(shine!=null&&progress<.38f){float position=-65+progress/.38f*220;sweep.setTranslate(position,position*.5f);reflection.setLocalMatrix(sweep);paint.setShader(reflection);paint.setStrokeWidth(5);canvas.drawPath(shield,paint);paint.setStrokeWidth(6);canvas.drawPath(check,paint);paint.setShader(null);}

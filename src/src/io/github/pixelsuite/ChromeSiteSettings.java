@@ -120,7 +120,6 @@ final class ChromeSiteSettings {
     static synchronized Bundle serve(Context c,String op,Bundle data){
         boolean write=!"snapshot".equals(op);
         Bundle out=new Bundle();
-        if(write&&!PatronGate.ok(c)){out.putBoolean("ok",false);return out;}
         SharedPreferences p=own(c);SharedPreferences.Editor edit=p.edit();
         String host=data==null?null:domain(data.getString("host"));int level=data==null?-1:data.getInt("level",-1);
         if("import".equals(op)){

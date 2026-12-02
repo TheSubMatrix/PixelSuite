@@ -139,7 +139,6 @@ final class ChromeDialBookmarks {
 
     private static Object ours(Object model) {
         try {
-            if (!ChromePatron.ok(app())) return null;
             if (sOurs != null && raw(model, mItem, sOurs) != null) return sOurs;
             sOurs = null;
             Context c = app();

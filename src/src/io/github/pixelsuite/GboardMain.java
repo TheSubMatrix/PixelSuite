@@ -34,7 +34,7 @@ final class GboardMain {
             sReader = Thread.currentThread();
             try {
                 if (!SuperDarkApps.GBOARD.equals(c.getPackageName())) sState = 1;
-                else sState = PatronGate.ok(c) ? state(c.getContentResolver()) : 0;
+                else sState = state(c.getContentResolver());
             } catch (Throwable t) {
                 sState = 0;
             } finally {

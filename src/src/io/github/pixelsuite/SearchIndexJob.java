@@ -5,7 +5,7 @@ import android.app.job.JobService;
 
 public final class SearchIndexJob extends JobService {
     @Override public boolean onStartJob(final JobParameters params) {
-        if (!PixelSearch.active(this) || !PatronGate.ok(this)) { SearchIndex.cancel(this); return false; }
+        if (!PixelSearch.active(this)) { SearchIndex.cancel(this); return false; }
         if (params.getJobId() == SearchIndex.WATCH_ID) {
             boolean lost = false;
             try {

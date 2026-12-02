@@ -196,7 +196,6 @@ final class ChromeShield {
                         @Override protected void afterHookedMethod(Xp.Param p) {
                             try {
                                 if (!sToolbarChanged || Boolean.TRUE.equals(p.getResult())) return;
-                                if (!ChromePatron.ok(app())) return;
                                 sToolbarChanged = false;
                                 p.setResult(Boolean.TRUE);
                             } catch (Throwable ignored) { }
@@ -410,7 +409,7 @@ final class ChromeShield {
         void refresh() {
             if (!sChecked) {
                 sChecked = true;
-                try { String set = android.provider.Settings.Secure.getString(getContext().getContentResolver(), AdBlock.KEY); sEnabled = (set == null ? Defaults.legacy() : !"0".equals(set)) && PatronGate.ok(getContext().getApplicationContext()); } catch (Throwable ignored) { }
+                sEnabled = true;
             }
             if (!sEnabled || !pinned(getContext())) { if (getVisibility() != GONE) setVisibility(GONE); return; }
             if (getVisibility() != VISIBLE) setVisibility(VISIBLE);

@@ -105,7 +105,7 @@ final class WatchEsim {
         try {
             Context c = (Context) Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null);
             String v = c == null ? null : Settings.Secure.getString(c.getContentResolver(), KEY);
-            return c != null && (v == null ? Defaults.legacy() : !"0".equals(v)) && PatronGate.esimOk(c);
+            return c != null && (v == null ? Defaults.legacy() : !"0".equals(v));
         } catch (Throwable t) { return false; }
     }
 

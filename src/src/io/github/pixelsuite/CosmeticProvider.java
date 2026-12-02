@@ -37,7 +37,7 @@ public final class CosmeticProvider extends ContentProvider {
         sFetching = true;
         new Thread(new Runnable() {
             @Override public void run() {
-                try { if (AdBlock.isOn() && AdBlock.entitled(c)) Cosmetic.update(c); } catch (Throwable ignored) { } finally { sFetching = false; }
+                try { Cosmetic.update(c); } catch (Throwable ignored) { } finally { sFetching = false; }
             }
         }, "PixelSuiteCosmetic").start();
     }

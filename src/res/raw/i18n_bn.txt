@@ -2188,3 +2188,6 @@ Hold the home screen and choose Pixel Suite settings.	হোম স্ক্র�
 One panel	একটি প্যানেল
 Show hold menus as one panel instead of Pixel Launcher's separate cards.	ধরে রাখার মেনুগুলো Pixel লঞ্চারের আলাদা কার্ডের বদলে একটি প্যানেলে দেখান।
 With One panel off, an app's shortcuts get their own card when they aren't hidden.	একটি প্যানেল বন্ধ থাকলে, অ্যাপের শর্টকাটগুলো লুকানো না থাকলে নিজস্ব কার্ডে দেখা যায়।
+Apps & Tools	অ্যাপ ও টুল
+About	সম্পর্কে
+Setup and backup	সেটআপ ও ব্যাকআপ

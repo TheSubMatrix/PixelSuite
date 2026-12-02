@@ -20,7 +20,7 @@ public final class SearchAction extends Activity {
     private void handle(Intent in) {
         if (in == null) return;
         String token = in.getStringExtra("token");
-        if (token == null || !token.equals(SearchProvider.token(this)) || !PixelSearch.active(this) || !PatronGate.ok(this)) return;
+        if (token == null || !token.equals(SearchProvider.token(this)) || !PixelSearch.active(this)) return;
         String act = in.getStringExtra("act"), value = in.getStringExtra("value");
         if (act == null || value == null) return;
         if ("call".equals(act)) {

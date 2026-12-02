@@ -2188,3 +2188,6 @@ Hold the home screen and choose Pixel Suite settings.	صفحه اصلی را ن�
 One panel	یک پنل
 Show hold menus as one panel instead of Pixel Launcher's separate cards.	منوهای نگه‌داشتن را به‌جای کارت‌های جداگانه لانچر Pixel در یک پنل نشان دهید.
 With One panel off, an app's shortcuts get their own card when they aren't hidden.	وقتی «یک پنل» خاموش است، میان‌برهای برنامه اگر پنهان نباشند در کارت جداگانه‌ای نشان داده می‌شوند.
+Apps & Tools	برنامه‌ها و ابزارها
+About	درباره
+Setup and backup	راه‌اندازی و پشتیبان‌گیری

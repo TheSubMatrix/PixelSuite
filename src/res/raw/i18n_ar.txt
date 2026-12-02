@@ -2188,3 +2188,6 @@ Hold the home screen and choose Pixel Suite settings.	اضغط مع الاستم
 One panel	لوحة واحدة
 Show hold menus as one panel instead of Pixel Launcher's separate cards.	اعرض قوائم الضغط المطوّل في لوحة واحدة بدلاً من بطاقات مشغّل Pixel المنفصلة.
 With One panel off, an app's shortcuts get their own card when they aren't hidden.	عند إيقاف «لوحة واحدة»، تظهر اختصارات التطبيق في بطاقة خاصة بها ما لم تكن مخفية.
+Apps & Tools	التطبيقات والأدوات
+About	حول
+Setup and backup	الإعداد والنسخ الاحتياطي

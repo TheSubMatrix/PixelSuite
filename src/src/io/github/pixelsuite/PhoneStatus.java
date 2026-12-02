@@ -313,8 +313,6 @@ final class PhoneStatus {
             words.append("\n\n");
             linked(words, I18n.t("I recommend always keeping {0} on, so nothing installs by mistake. A surprise update could bootloop your phone or break things without you knowing."), I18n.t("OTA blocker"), "ic_ps_ota_block", new Runnable() { public void run() { otaBlocker(); } });
             words.append("\n\n");
-            linked(words, I18n.t("To know when it's safe to update, follow Announcements in my {0}."), I18n.t("Telegram"), "brand_telegram_glyph", new Runnable() { public void run() { telegram(); } });
-            words.append("\n\n");
             words.append(I18n.t("Thank you 💙"));
             note.setText(words);
             note.setMovementMethod(LinkMovementMethod.getInstance()); note.setHighlightColor(Color.TRANSPARENT);
@@ -349,11 +347,6 @@ final class PhoneStatus {
                 next.putExtra("page", "ota_blocker"); next.putExtra("search_anchor", OtaBlocker.KEY);
                 activity.startActivity(next);
             } catch (Throwable ignored) { }
-            postDelayed(() -> collapse(false), 350);
-        }
-
-        private void telegram() {
-            CommunityLinks.open(activity, 0);
             postDelayed(() -> collapse(false), 350);
         }
 

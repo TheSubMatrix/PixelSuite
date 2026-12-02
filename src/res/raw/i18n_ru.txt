@@ -2188,3 +2188,6 @@ Hold the home screen and choose Pixel Suite settings.	Удерживайте г�
 One panel	Одна панель
 Show hold menus as one panel instead of Pixel Launcher's separate cards.	Показывать меню удержания одной панелью вместо отдельных карточек Лаунчера Pixel.
 With One panel off, an app's shortcuts get their own card when they aren't hidden.	Когда «Одна панель» выключена, ярлыки приложения показываются на отдельной карточке, если они не скрыты.
+Apps & Tools	Приложения и инструменты
+About	О приложении
+Setup and backup	Настройка и резервное копирование

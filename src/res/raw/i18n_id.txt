@@ -2188,3 +2188,6 @@ Hold the home screen and choose Pixel Suite settings.	Tahan layar utama lalu pil
 One panel	Satu panel
 Show hold menus as one panel instead of Pixel Launcher's separate cards.	Tampilkan menu tahan dalam satu panel, bukan kartu terpisah dari Peluncur Pixel.
 With One panel off, an app's shortcuts get their own card when they aren't hidden.	Saat Satu panel nonaktif, pintasan aplikasi tampil di kartunya sendiri jika tidak disembunyikan.
+Apps & Tools	Aplikasi & Alat
+About	Tentang
+Setup and backup	Penyiapan dan cadangan

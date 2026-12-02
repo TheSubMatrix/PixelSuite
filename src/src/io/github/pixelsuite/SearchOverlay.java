@@ -436,7 +436,7 @@ final class SearchOverlay extends Dialog implements Choreographer.FrameCallback 
         kick();
         showKeyboard();
         if (WidgetPanel.sLock) FeedPull.watch(getContext(), true); else FeedPull.listen(getContext(), true);
-        if (WidgetPanel.sLock && PixelSearch.lockClipOn(getContext()) && PatronGate.ok(getContext())) { clipOpen = true; LockClipboard.mark(getContext(), true); }
+        if (WidgetPanel.sLock && PixelSearch.lockClipOn(getContext())) { clipOpen = true; LockClipboard.mark(getContext(), true); }
         MAIN.postDelayed(this::showKeyboard, 60);
         MAIN.postDelayed(watchKeys, 1200);
         fetchEngines();

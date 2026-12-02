@@ -10,8 +10,8 @@ public final class AdBlockJob extends JobService {
             @Override public void run() {
                 boolean retry = false;
                 try {
-                    if (PatronAccess.valid(getApplicationContext()) && AdBlock.isOn()) retry = !AdBlock.update(getApplicationContext()).ok;
-                    else { if (AdBlock.isOn()) AdBlock.setEnabled(getApplicationContext(), false); AdBlock.stop(getApplicationContext()); }
+                    if (AdBlock.isOn()) retry = !AdBlock.update(getApplicationContext()).ok;
+                    else AdBlock.stop(getApplicationContext());
                 } catch (Throwable ignored) { }
                 jobFinished(params, retry);
             }

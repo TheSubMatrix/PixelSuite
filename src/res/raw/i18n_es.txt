@@ -2188,3 +2188,6 @@ Hold the home screen and choose Pixel Suite settings.	Mantén pulsada la pantall
 One panel	Un solo panel
 Show hold menus as one panel instead of Pixel Launcher's separate cards.	Muestra los menús al mantener pulsado en un solo panel en lugar de las tarjetas separadas del Lanzador Pixel.
 With One panel off, an app's shortcuts get their own card when they aren't hidden.	Con Un solo panel desactivado, los atajos de una app tienen su propia tarjeta si no están ocultos.
+Apps & Tools	Apps y herramientas
+About	Acerca de
+Setup and backup	Configuración y copia de seguridad

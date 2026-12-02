@@ -123,7 +123,7 @@ final class ChromeDarkPages {
     static int when(Context c) { return get(c, DarkPages.KEY_WHEN, DarkPages.ALWAYS); }
     static int from(Context c) { return get(c, DarkPages.KEY_FROM, DarkPages.DEFAULT_FROM); }
     static int to(Context c) { return get(c, DarkPages.KEY_TO, DarkPages.DEFAULT_TO); }
-    static boolean premium(Context c) { try { return c != null && PatronGate.ok(c); } catch (Throwable t) { return false; } }
+    static boolean premium(Context c) { return c != null; }
     private static volatile long sActiveAt = -1;
     private static volatile boolean sActive;
     static boolean activeNow(Context c) {
