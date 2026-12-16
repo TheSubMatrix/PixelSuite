@@ -1,3 +1,110 @@
+## v3.2.8
+✨ Nouveautés
+• **L'appareil photo Pixel garde vos réglages manuels** : la vitesse d'obturation, l'ISO, la mise au point, la balance des blancs, l'exposition et les ombres restent tels que vous les avez réglés quand vous rouvrez l'appareil photo. Fini de remettre 1/60 à chaque fois sous un éclairage qui scintille. Remettez un réglage sur Automatique dans l'appareil photo pour l'oublier. (Divers › Appareil photo Pixel)
+• **Choisissez ce qui est conservé** : activez ou désactivez chaque réglage. La page vous indique aussi si votre version de l'appareil photo est prise en charge. (Divers › Appareil photo Pixel)
+• **Raccourci de vitesse d'obturation** : un bouton à côté du réglage de la vitesse d'obturation applique votre vitesse préférée en une touche. Choisissez 1/50, 1/60, 1/100, 1/120 ou votre propre vitesse. Activez Pas plus fins pour que + et − avancent par plus petits pas. (Divers › Appareil photo Pixel)
+
+💎 Patreon
+• **Pixel dialer** : appel WhatsApp depuis l'onglet Appels : touchez simplement un appel et choisissez son numéro WhatsApp pour appeler sur WhatsApp, comme depuis les Favoris.
+
+🛠️ Corrections Patreon
+• **Icône du presse-papiers de Gboard+** : corrige un problème où le presse-papiers ne s'ouvrait pas pendant que vos cartes enregistrées s'affichaient au-dessus du clavier. Il s'ouvre maintenant à chaque fois.
+• **Gboard+** : corrige un problème où vos cartes enregistrées au-dessus du clavier ne pouvaient pas défiler à gauche et à droite.
+• **Coller de Gboard+** : corrige un problème où une touche pouvait coller le texte deux fois.
+• **Flux de widgets** : corrige un problème où, en de rares occasions, le flux ne s'ouvrait pas sur l'écran de verrouillage.
+
+Installez par-dessus votre version actuelle et redémarrez.
+
+## v3.2.7
+🚀 Mise à jour de décembre
+• **Compatible avec la mise à jour de décembre** : Pixel Suite est prêt pour la mise à jour Android de décembre 2026.
+
+🔄 Changements
+• **Appuyer deux fois sur Volume -** ouvre l'appareil photo ou la lampe de poche depuis l'écran toujours allumé, et maintenant aussi avec l'écran complètement éteint. (Boutons › Appuyer deux fois sur Volume -)
+
+🐞 Bugs de Google corrigés
+• **Écran de verrouillage** : plus de flash blanc dans la zone de la barre d'état quand vous verrouillez juste après un déverrouillage par empreinte. Ce bug est arrivé avec la mise à jour Pixel Drop de novembre.
+
+🐞 Corrections de Pixel Suite
+• **Appuyer deux fois sur Volume -** : l'appareil photo s'ouvre de façon plus fiable. (Boutons › Appuyer deux fois sur Volume -)
+
+🛠️ Corrections Patreon
+• **Flux de widgets** : avec le flux de l'écran de verrouillage activé, les appuis rapides sur le clavier du code ne sont plus perdus quand votre doigt glisse un peu.
+
+🧪 Tentative de correction
+• **Appuyer deux fois pour verrouiller** éteignait l'écran pendant la saisie du code sur l'écran « Code requis pour plus de sécurité » (ticket GitHub n° 5). (Gestes › Appuyer une ou deux fois pour activer l'écran)
+
+Installez par-dessus votre version actuelle et redémarrez.
+
+## v3.2.6
+🔄 Changements du menu d'appui prolongé
+• **Ouvrir les deux à la fois** et **Un seul panneau** ont disparu : je voulais les retirer dans la 3.2.5, mais j'ai oublié de les enlever de cette version. Tous les menus d'appui prolongé utilisent désormais les cartes séparées du Lanceur Pixel, avec votre style. (Ils se trouvaient dans Lanceur Pixel › Menu d'appui prolongé)
+• **Section Pixel Suite** : son interrupteur est maintenant à côté de **Raccourcis Pixel Suite**, en haut de la page, et il est activé pour tout le monde. Désactivez-le et les raccourcis de Pixel Suite sont simplement listés dans le menu. (Lanceur Pixel › Menu d'appui prolongé)
+
+🐞 Corrections de Pixel Suite
+• **Bloqueur du Play Store** : avec **Déverrouiller les applis OEM** activé, vous pouvez décocher WhatsApp et le laisser se mettre à jour. Il restait verrouillé et impossible à décocher tant que **Bloquer les appels WhatsApp** était activé. (Bloqueur OTA et Store › Bloqueur du Play Store › Sélectionner des applis)
+• **Persan, arabe, hébreu** : sur les pages de Pixel Suite, le texte de chaque option est de nouveau à côté de son icône au lieu de passer dessous.
+
+Installez par-dessus votre version actuelle et redémarrez.
+
+## v3.2.5
+Bilan de santé, un menu d'appui prolongé que vous organisez vous-même, la synchronisation Keep à votre façon et une carte d'appel qui reste en haut dans Téléphone Pixel, Google Wallet sur le bouton Marche/Arrêt, et de nombreuses corrections.
+
+✨ Nouveautés
+• **Bilan de santé** (en bas de la page principale de Pixel Suite) : chaque fonction se vérifie désormais elle-même, vous voyez donc d'un coup d'œil ce qui marche sur votre téléphone (vert), ce qui ne marche pas (rouge), ce que votre version de l'appli ne prend pas en charge (jaune) et vos fonctions Patreon (bleu). Touchez une fonction pour voir où elle s'exécute. Vous l'avez testée et tout va bien ? Touchez le **!** à côté et choisissez **Marquer comme normal**. Les problèmes corrigés par une mise à jour disparaissent d'eux-mêmes dès que vous l'installez. Il vous indique aussi quand LSPosed est en mode sans échec.
+• **Partager le rapport** : quelque chose ne marche pas ? Touchez simplement **Partager le rapport** et envoyez-le. C'est un seul fichier avec tout ce qu'il faut pour corriger, journaux de LSPosed et journal système complet compris, donc rien à partager depuis LSPosed, et vous voyez ce qu'il fait pendant qu'il prépare le fichier (Collecte du journal système…, Extraction de l’APK…).
+• **Un bug ? Dites-le-moi sur Telegram** : partagez toujours les problèmes et les bugs, avec votre rapport, dans **[Bug reports](https://t.me/RovianDev/5)**, et posez toutes vos questions dans **[Help](https://t.me/RovianDev/7)**.
+• **Uniquement le nécessaire** : le rapport ne contient que les journaux utiles aux corrections, et aucune donnée ni information personnelle n'est collectée. Quand une fonction ne marche plus avec votre version d'une appli, l'APK de cette appli est joint pour pouvoir corriger ; c'est l'interrupteur **Partager l’APK de l’appli si nécessaire** qui décide, et il reste activé pour votre premier rapport.
+• **Organisez votre menu d'appui prolongé** : deux listes, Raccourcis Pixel Suite et Raccourcis Pixel launcher (Infos sur l'appli, Suspendre l'appli, Widgets, Retirer, Bulle). Chaque raccourci a un interrupteur pour le masquer et une poignée pour le faire glisser à sa place. (Lanceur Pixel › Menu d'appui prolongé)
+• **Section Pixel Suite** : gardez les raccourcis de Pixel Suite dans leur propre section du menu ; touchez-la pour l'ouvrir ou la fermer, et choisissez si elle peut rester ouverte en même temps que Raccourcis. (Lanceur Pixel › Menu d'appui prolongé)
+• **Ouvrez Google Wallet en appuyant deux fois sur Marche/Arrêt** : choisissez simplement **Wallet (d’origine)**. (Boutons › Appuyer deux fois sur Marche/Arrêt)
+
+💎 Patreon
+• **Téléphone Pixel : la synchronisation Keep à votre façon** : un seul interrupteur : activé, une note part toute seule vers Keep ; désactivé, seulement quand vous touchez l'icône de synchronisation de la note. Chaque note a une icône de synchronisation et une corbeille, et la corbeille demande « Delete from Keep note? », vous décidez donc si Keep garde sa copie. Vos notes restent toujours dans Téléphone Pixel, et une synchronisation prend moins de 2 secondes. (Téléphone Pixel › Settings › Sync to Keep automatically / manually)
+• **Keep montre quand il synchronise** : l'icône de Keep affiche une marque de pause et « Synchronisation des notes du téléphone » pendant que Téléphone Pixel écrit une note, et s'ouvre à nouveau dès que c'est fini.
+• **Téléphone Pixel : votre appel reste en haut** : un appel entrant ou en cours apparaît dans le volet des notifications sous la même carte avec ses boutons (répondre sur haut-parleur, refuser, répondre, son, raccrocher), au-dessus de toutes les autres notifications.
+• **Téléphone Pixel : choisissez où vous entendez l'appel** : maintenez le bouton du son et Téléphone, Haut-parleur et votre montre ou vos écouteurs en sortent ; touchez-en un ou glissez dessus. Ou donnez à votre montre son propre bouton à la place de Attente. (Téléphone Pixel › Settings › Sound during calls)
+• **Téléphone Pixel : répondre sur haut-parleur** : la carte d'appel a un bouton haut-parleur à côté de Répondre. Touchez-le pour répondre sur le haut-parleur, ou maintenez-le pour choisir votre montre.
+• **Téléphone Pixel : organisez les boutons d'appel** : placez Muet, Clavier, Notes, Attente, Son et Enregistrer où vous voulez. (Téléphone Pixel › Settings › In-call buttons)
+• **Flux de widgets** : tirer vers le bas pour Recherche Pixel est plus net : le bouton de menu suit votre doigt, et la recherche s'ouvre à partir de lui en un seul mouvement fluide quand vous relâchez. Ça marche depuis n'importe où dans le flux, même depuis la date ou la météo.
+• **Téléphone Pixel** : faire glisser les boutons de recherche et du clavier pour les ranger (et les ramener) est plus fluide : ils suivent votre doigt sans s'écraser et se rangent en un mouvement net quand vous relâchez.
+• **Téléphone Pixel** : fluide sur les écrans 120 Hz, sans petites saccades quand quelque chose s'ouvre ou se ferme.
+• **Téléphone Pixel** : le bouton du son change à l'instant où vous le touchez, aussi vite que vous touchiez.
+
+🪄 Finitions
+• **Style de surface d'origine** : les menus de dossier, Un seul panneau et le menu de l'écran d'accueil utilisent la même couleur de carte que les menus du Lanceur Pixel.
+• **Menu de l'écran d'accueil** : bordure Verre dépoli, comme les autres menus.
+• **Paramètres Pixel Suite dans le menu de l'écran d'accueil** : activez-le ou désactivez-le avec le nouvel interrupteur en haut de la page Lanceur Pixel, à côté du titre. (Lanceur Pixel)
+• **Page Menu d'appui prolongé** rangée : ses options sont groupées selon ce que vous maintenez (applis, raccourcis d'appli, dossiers, écran d'accueil). (Lanceur Pixel › Menu d'appui prolongé)
+• **Messages courts** : un message qui passe sur deux lignes est centré.
+
+🛠️ Corrections Patreon
+• **Flux Google** (des bugs de Google lui-même, corrigés grâce au soutien Patreon) : revenir à l'écran d'accueil d'un geste juste après avoir ouvert le flux marche toujours, de façon fluide et sans que le flux se recharge, et dans les langues de droite à gauche le geste de retour va dans le bon sens. Glisser vers le flux n'assombrit plus l'écran d'accueil et n'affiche plus de panneau blanc avant les cartes, et le flux bouge comme le Flux de widgets : il suit votre doigt, avec la même animation quand vous relâchez. Toutes les modifications de Pixel Suite pour le flux Google font désormais partie de Patreon ; sans Patreon, le flux marche exactement comme Google l'a fait.
+• **Flux Google dans les looks sombres** : l'ouvrir juste après le démarrage de l'appli Google ne fait plus apparaître une page noire vide ; les cartes apparaissent en fondu.
+• **Chrome+** : faites une capture d'écran dans Chrome et l'option de **capture défilante** est là à chaque fois, même après que Chrome est resté en arrière-plan (un bug de Chrome lui-même, corrigé grâce au soutien Patreon).
+• **Gboard+** : les raccourcis sous la barre d'outils ne disparaissent plus après avoir copié quelque chose ou changé de langue avec le globe, et l'icône du presse-papiers ouvre le presse-papiers même pendant qu'un texte copié, un mot de passe ou une autre suggestion s'affiche au-dessus du clavier.
+• **Flux de widgets sur l'écran de verrouillage** : déverrouiller avec un schéma marche à nouveau quand le flux est activé.
+• **Recherche Pixel** : la calculatrice fait les soustractions (1318-896), déplacer les onglets dans Où chercher ne ferme plus Pixel Suite, les icônes de la barre d'état prennent la couleur de l'écran d'accueil dès que la recherche se ferme, et le panneau Modifier la barre de recherche ne s'ouvre plus avec une ligne coupée en deux.
+• **Téléphone Pixel** : passer de Téléphone à Haut-parleur ou à votre montre ou vos écouteurs arrive toujours là où vous avez touché, le bouton du clavier se ferme sans que son bord ressorte, après avoir passé un appel sur la montre vous pouvez revenir au téléphone, la barre de recherche et les deux boutons sont noirs avec le thème Noir et en Super Sombre, et chercher un nom arabe ne sépare plus ses lettres.
+• **Pixel PDF** : Smart Scan n'enregistre et ne partage jamais un PDF vide, et la liste des PDF ne défile plus jusqu'à un grand espace vide.
+• **Bloqueur de pubs** : « Bloquer les pubs dans toutes les applis » reste activé quand vous l'activez.
+• **Patreon** : après vous être déconnecté puis reconnecté, Enregistrement des appels et Masquer les pubs dans le flux Google reviennent comme vous les aviez.
+
+🐞 Corrections de Pixel Suite
+• **Verre dépoli suit les couleurs de votre thème** : chaque surface dépolie (messages courts, barres de recherche, pastilles, dossiers, menus, panneaux, la bande en haut du tiroir d'applis et le léger fondu en haut et en bas des pages) prend la couleur de votre thème au lieu d'un bleu fixe. Super Sombre reste noir pur.
+• **Barre d'état** : l'horloge et les icônes ne clignotent plus en blanc un instant quand vous passez d'une page à l'autre, dans toutes les applis.
+• **Bloqueur du Play Store** : les applis avec une mise à jour en attente l'affichent de nouveau (la version installée Sûre en vert, la nouvelle Non sûre en rouge).
+• **Appuyer deux fois sur Volume -** : l'appareil photo ne reste plus caché derrière l'écran de verrouillage de temps en temps. (Boutons › Appuyer deux fois sur Volume -)
+• **Dossiers du tiroir d'applis** : un dossier glissé sur l'écran d'accueil garde ses applis après un redémarrage, et un geste de retour annulé ne ferme plus le dossier ouvert.
+• **Menu d'appui prolongé** : avec Un seul panneau, le menu d'une appli placée en haut de l'écran d'accueil s'ouvre sous l'appli et non sous la barre d'état ; un menu ouvert sur un résultat de recherche n'est plus caché derrière le clavier ; tous les menus ont la même couleur dans chaque look, noir pur en Super Sombre. Avec Un seul panneau désactivé, plus d'ombre sombre sur les icônes derrière les espaces entre les cartes, et les bords des cartes ne scintillent plus quand l'une s'ouvre ou se ferme.
+• **Enregistreur d'écran** : le message « Vidéo enregistrée » est de nouveau lisible en mode clair et suit votre look.
+• **Google Photos** : avec le thème clair, le message « Enregistrement de la vidéo… » dans l'éditeur est clair et lisible (il était sombre avec du texte noir).
+• **Changement de langue** : les noms des applis sur l'écran d'accueil et dans le tiroir d'applis suivent tout de suite la nouvelle langue.
+• **Arabe, persan, hébreu** : dans le menu d'appui prolongé, Forcer l'arrêt, Changer l'icône, Renommer, Verrouiller l'appli et Créer un dossier n'écrivent plus par-dessus leurs icônes, les menus de dossier ont leurs icônes à droite, et les listes de choix vont de droite à gauche.
+• **Appli Pixel Suite** : avec le thème clair, l'horloge et les icônes de la barre d'état ne deviennent plus blanches et illisibles quand un panneau de choix est ouvert.
+
+Installez par-dessus votre version actuelle et redémarrez.
+
 ## v3.2.2
 Choisissez ce que montre votre menu d'appui prolongé, Un seul panneau, des raccourcis pour Téléphone Pixel et Pixel PDF, des menus plus fluides dans le tiroir d'applis, et de nombreuses corrections.
 

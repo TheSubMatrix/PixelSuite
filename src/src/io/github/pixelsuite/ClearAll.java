@@ -18,7 +18,6 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 final class ClearAll {
-
     private ClearAll() {}
 
     private static final String RECENTS_VIEW = "com.android.quickstep.views.RecentsView";
@@ -51,7 +50,7 @@ final class ClearAll {
                 android.graphics.Rect given = (android.graphics.Rect) Xp.getObjectField(actions, "mTaskSize");
                 if (task.equals(given) && dp == Xp.getObjectField(actions, "mDp")) return;
                 Xp.callMethod(actions, "updateDimension", dp, new android.graphics.Rect(task));
-            } catch (Throwable error) { }
+            } catch (Throwable error) { Health.caught(error); }
         }
     }
 
@@ -68,7 +67,7 @@ final class ClearAll {
                 Xp.hookAllMethods(sRecentsClass, "updateSizeAndPadding", new Xp.Callback() {
                     @Override protected void afterHookedMethod(Xp.Param p) { if (p.thisObject instanceof View) resyncRow((View) p.thisObject); }
                 });
-            } catch (Throwable error) { }
+            } catch (Throwable error) { Health.caught(error); }
 
             sDismissAllWithView = Xp.findMethodExactIfExists(
                     sRecentsClass, "dismissAllTasks", View.class);
@@ -152,7 +151,6 @@ final class ClearAll {
             } catch (Throwable t) { }
 
             hideStockClearAll(cl);
-
         } catch (Throwable t) {
         }
     }

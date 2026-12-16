@@ -42,7 +42,6 @@ final class LauncherFeatures {
     static final String HIDE_HOME_SHORTCUTS = "pixelsuite_home_hide_shortcuts";
     static final String CLEAR_BADGE_MENU = "pixelsuite_clear_badge_menu", FORCE_STOP_MENU = "pixelsuite_force_stop_menu";
     static final String FOLDER_RENAME_MENU = "pixelsuite_home_folder_rename", FOLDER_SORT_MENU = "pixelsuite_home_folder_sort";
-    static final String ONE_PANEL_MENU = "pixelsuite_menu_one_panel";
     static final String NO_SWIPE_HINT = "pixelsuite_drawer_no_swipe_hint";
     static final String LABEL_SIZE = "pixelsuite_icon_label_size";
     static final String HIDE_SEARCH = "pixelsuite_hide_search_bar";
@@ -67,7 +66,7 @@ final class LauncherFeatures {
     static boolean on(String key){return Boolean.TRUE.equals(enabled.get(key));}
     static void reload(Activity a){
         Map<String,Boolean> next=new java.util.HashMap<String,Boolean>();
-        for(String key:new String[]{GRID,DRAWER,RENAME,ICONS,DRAG_PILL,HIDE_SHORTCUTS,HIDE_HOME_SHORTCUTS,NO_SWIPE_HINT,LABEL_SIZE,FolderDrag.TWO_FINGER,MultiDrag.KEY,DrawerIconColors.KEY,CLEAR_BADGE_MENU,FORCE_STOP_MENU,FOLDER_RENAME_MENU,FOLDER_SORT_MENU,ONE_PANEL_MENU})next.put(key,Feature.on(a,key));
+        for(String key:new String[]{GRID,DRAWER,RENAME,ICONS,DRAG_PILL,HIDE_SHORTCUTS,HIDE_HOME_SHORTCUTS,NO_SWIPE_HINT,LABEL_SIZE,FolderDrag.TWO_FINGER,MultiDrag.KEY,DrawerIconColors.KEY,CLEAR_BADGE_MENU,FORCE_STOP_MENU,FOLDER_RENAME_MENU,FOLDER_SORT_MENU})next.put(key,Feature.on(a,key));
         labelLevel=IconLabelScale.level(Settings.Secure.getInt(a.getContentResolver(),LABEL_LEVEL,2));
         SurfaceStyle.refresh();restyle=SurfaceStyle.restyled(a);styleDisc=restyle||!FrostedSurface.dark(a);
         enabled=next;
@@ -97,7 +96,7 @@ final class LauncherFeatures {
                             refresh();
                         }
                     };
-                    for(String key:new String[]{GRID,DRAWER,RENAME,ICONS,DRAG_PILL,HIDE_SHORTCUTS,HIDE_HOME_SHORTCUTS,NO_SWIPE_HINT,LABEL_SIZE,LABEL_LEVEL,GRID_SIZE,DRAWER_GRID_SIZE,FolderDrag.TWO_FINGER,MultiDrag.KEY,SurfaceStyle.KEY,DrawerIconColors.KEY,CLEAR_BADGE_MENU,FORCE_STOP_MENU,FOLDER_RENAME_MENU,FOLDER_SORT_MENU,ONE_PANEL_MENU})
+                    for(String key:new String[]{GRID,DRAWER,RENAME,ICONS,DRAG_PILL,HIDE_SHORTCUTS,HIDE_HOME_SHORTCUTS,NO_SWIPE_HINT,LABEL_SIZE,LABEL_LEVEL,GRID_SIZE,DRAWER_GRID_SIZE,FolderDrag.TWO_FINGER,MultiDrag.KEY,SurfaceStyle.KEY,DrawerIconColors.KEY,CLEAR_BADGE_MENU,FORCE_STOP_MENU,FOLDER_RENAME_MENU,FOLDER_SORT_MENU})
                         a.getContentResolver().registerContentObserver(Settings.Secure.getUriFor(key),false,observer);
                     Xp.setAdditionalInstanceField(a,"pixelsuite_settings_observer",observer);
                     GoogleAliases.publish();
@@ -152,6 +151,7 @@ final class LauncherFeatures {
         Safe.run(() -> FullBleedEdges.install());
         Safe.run(() -> DrawerFolderDots.install());
         Safe.run(() -> BadgeClear.install());
+        Safe.run(() -> KeepSyncBadge.install());
         Safe.run(() -> SnackbarPlace.install());
         Safe.run(() -> ThemeFolderRestore.install());
         Safe.run(() -> installMenus());
@@ -206,16 +206,62 @@ final class LauncherFeatures {
         return false;
     }
     static boolean cardMenu(Object popup) {
-        try { return ComposeMenu.active && ComposeMenu.splitReady() && popup instanceof View && SurfaceStyle.get(((View) popup).getContext()) != SurfaceStyle.STOCK && !privateItem(get(popup, "itemInfo")); } catch (Throwable ignored) { return false; }
+        try { return ComposeMenu.active && ComposeMenu.splitReady() && popup instanceof View && (SurfaceStyle.get(((View) popup).getContext()) != SurfaceStyle.STOCK || SuperDark.inEffect(((View) popup).getContext())) && !privateItem(get(popup, "itemInfo")); } catch (Throwable ignored) { return false; }
     }
     static boolean frostedMenu(Object popup) { return panelMenu(popup) || cardMenu(popup); }
     static boolean panelMenu(Object popup) {
-        if (on(ONE_PANEL_MENU)) return true;
         try { return type("model.data.FolderInfo").isInstance(get(popup, "itemInfo")); } catch (Throwable ignored) { return false; }
     }
     static boolean privateItem(Object info) {
         try { return (((Number) get(info, "runtimeStatusFlags")).intValue() & 8192) != 0; }
         catch (Throwable ignored) { return false; }
+    }
+    private static String labelLanguage;
+
+    private static final Map<Object, CharSequence> written = new WeakHashMap<Object, CharSequence>();
+    private static boolean languageChanged;
+
+    private static CharSequence systemLabel(Object info) {
+        try {
+            ComponentName component = (ComponentName) call(info, "getTargetComponent");
+            UserHandle user = (UserHandle) get(info, "user");
+            Activity a = activity.get(); if (component == null || user == null || a == null) return null;
+            android.content.pm.LauncherApps apps = (android.content.pm.LauncherApps) a.getSystemService(Context.LAUNCHER_APPS_SERVICE);
+            for (android.content.pm.LauncherActivityInfo one : apps.getActivityList(component.getPackageName(), user))
+                if (component.equals(one.getComponentName())) { CharSequence label = one.getLabel(); return label == null ? null : label.toString().trim(); }
+        } catch (Throwable error) { Health.caught(error); }
+        return null;
+    }
+    private static void shownIcons(View v, ArrayList<TextView> out) {
+        if (out.size() >= 24 || v.getVisibility() != View.VISIBLE) return;
+        if (type("BubbleTextView").isInstance(v)) { if (v.isShown() && v.getWidth() > 0) out.add((TextView) v); return; }
+        if (v instanceof ViewGroup) { ViewGroup g = (ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) shownIcons(g.getChildAt(i), out); }
+    }
+
+    private static volatile int labelCheckRun;
+    private static void checkLabelsLater() { checkLabelsLater(0, ++labelCheckRun); }
+    private static void checkLabelsLater(final int attempt, final int run) {
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() { public void run() {
+            try {
+                if (run != labelCheckRun) return;
+                Activity act = activity.get(); if (act == null || act.getWindow() == null) return;
+                ArrayList<TextView> icons = new ArrayList<TextView>();
+                shownIcons(act.getWindow().getDecorView(), icons);
+                int checked = 0;
+                for (TextView icon : icons) {
+                    Object info = icon.getTag(); if (info == null) continue;
+                    try { if (((Number) get(info, "itemType")).intValue() != 0) continue; } catch (Throwable other) { continue; }
+                    String key = identity(info); if (key == null || data == null || (on(RENAME) && data.alias(key).length() > 0)) continue;
+                    CharSequence shown = icon.getText(), system = systemLabel(info);
+                    if (shown == null || shown.length() == 0 || system == null) continue;
+                    checked++;
+                    if (!shown.toString().trim().contentEquals(system)) { Health.problem("LauncherFeatures", "app name in the old language", "after a language change the icon \"" + shown + "\" should read \"" + system + "\""); return; }
+                }
+
+                if (checked == 0 && attempt < 20) { checkLabelsLater(attempt + 1, run); return; }
+                Health.trace("LauncherFeatures", "labels: " + checked + " names checked after the language change, all current");
+            } catch (Throwable error) { Health.caught(error); }
+        } }, 3000);
     }
     static void label(Object info) {
         if (data == null || info == null || privateItem(info)) return;
@@ -223,14 +269,25 @@ final class LauncherFeatures {
         String key = identity(info); if (key == null) return;
         LauncherIcon.apply(info,key);
         synchronized (originals) {
+            String lang = String.valueOf(Locale.getDefault());
+            try { Activity act = activity.get(); if (act != null) lang = String.valueOf(act.getResources().getConfiguration().locale); } catch (Throwable ignored) { }
+            if (!lang.equals(labelLanguage)) {
+                if (labelLanguage != null) { nativeTitles.clear(); nativeAppTitles.clear(); originals.clear(); originalAppTitles.clear(); languageChanged = true; checkLabelsLater(); Health.trace("LauncherFeatures", "labels: language changed, remembered app names dropped"); }
+                labelLanguage = lang;
+            }
             if (!originals.containsKey(info)) {
                 CharSequence base=nativeTitles.get(key),baseApp=nativeAppTitles.get(key);
-                if(base==null){base=(CharSequence)get(info,"title");baseApp=(CharSequence)get(info,"appTitle");nativeTitles.put(key,base);nativeAppTitles.put(key,baseApp);}
+                if(base==null){base=(CharSequence)get(info,"title");baseApp=(CharSequence)get(info,"appTitle");
+
+                    if(languageChanged){CharSequence mine=written.get(info);
+                        if(mine!=null&&base!=null&&mine.toString().contentEquals(base)){CharSequence fresh=systemLabel(info);
+                            if(fresh!=null&&fresh.length()>0){if(!fresh.toString().contentEquals(base))Health.trace("LauncherFeatures","labels: \""+base+"\" was left from the other language, now \""+fresh+"\"");base=fresh;if(baseApp!=null)baseApp=fresh;}}}
+                    nativeTitles.put(key,base);nativeAppTitles.put(key,baseApp);}
                 originals.put(info,base);originalAppTitles.put(info,baseApp);
             }
             String alias = on(RENAME) ? data.alias(key) : "";
             CharSequence title = alias.length() == 0 ? originals.get(info) : alias;
-            if (title != null) { set(info, "title", title); set(info, "contentDescription", title); }
+            if (title != null) { set(info, "title", title); set(info, "contentDescription", title); written.put(info, title); }
             set(info,"appTitle",alias.length()==0 ? originalAppTitles.get(info) : alias);
             try { set(info, "sectionName", title == null || title.length() == 0 ? "#" : title.toString().substring(0, 1).toUpperCase(Locale.ROOT)); }
             catch (Throwable ignored) { }
@@ -271,7 +328,7 @@ final class LauncherFeatures {
         }
         if(type("folder.FolderIcon").isInstance(v)&&DrawerFolderAlignment.drawer(v)){
             final View folderIcon=v;
-            folderIcon.post(new Runnable(){public void run(){try{DrawerFolderAlignment.align(folderIcon);}catch(Throwable error){}}});
+            folderIcon.post(new Runnable(){public void run(){try{DrawerFolderAlignment.align(folderIcon);}catch (Throwable error) { Health.caught(error); }}});
         }
         Object info = v.getTag();
         if(info!=null && type("model.data.FolderInfo").isInstance(info)){
@@ -317,6 +374,28 @@ final class LauncherFeatures {
     static String searchText(String text){
         return java.text.Normalizer.normalize(text,java.text.Normalizer.Form.NFKD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
     }
+    private static int cutSeen;
+
+    private static void labelRoom(TextView text) {
+        try {
+            int h = text.getMeasuredHeight(); if (h <= 0 || text.getText() == null || text.getText().length() == 0) return;
+            android.graphics.Paint.FontMetrics m = text.getPaint().getFontMetrics();
+            int needed = text.getPaddingTop() + ((Number) get(text, "mIconSize")).intValue() + text.getCompoundDrawablePadding() + (int) Math.ceil(m.descent - m.ascent);
+
+            if (needed - h < dp(text.getContext(), 3) || cutSeen == h || h < needed * 0.8f) return;
+            android.view.ViewParent cell = text.getParent() == null ? null : text.getParent().getParent();
+            if (cell == null || !cell.getClass().getName().endsWith(".CellLayout") || !text.isShown()) return;
+            if (android.graphics.Color.alpha(text.getCurrentTextColor()) == 0) return;
+            cutSeen = h;
+            StringBuilder grid = new StringBuilder();
+            try {
+                Object profile = get(text, "mDeviceProfile"), work = get(profile, "mWorkspaceProfile");
+                for (String name : new String[]{"cellHeightPx", "iconSizePx", "iconTextSizePx", "iconDrawablePaddingPx"}) try { grid.append(' ').append(name).append('=').append(get(work, name)); } catch (Throwable missing) { }
+                for (String name : new String[]{"heightPx", "availableHeightPx", "workspacePadding", "hotseatBarSizePx"}) try { grid.append(' ').append(name).append('=').append(get(profile, name)); } catch (Throwable missing) { }
+            } catch (Throwable error) { Health.caught(error); }
+            Health.problem("LauncherFeatures", "home labels cut", "a home screen cell is " + h + " px tall, its icon and label need " + needed + ";" + grid + "; search space " + LauncherHideSearch.state());
+        } catch (Throwable error) { Health.caught(error); }
+    }
     private static void installGrid() throws Exception {
         Xp.hookAllMethods(type("folder.Folder"),"getMaxContentAreaHeight",new Xp.Callback(){
             protected void afterHookedMethod(Xp.Param p){
@@ -334,7 +413,7 @@ final class LauncherFeatures {
                 LauncherLabelSizing.apply(text);
                 int display=((Number)get(text,"mDisplay")).intValue();
                 if(display==0||display==1||display==8||display==9)labelTypeface=text.getPaint().getTypeface();
-                if(!Boolean.TRUE.equals(Xp.getAdditionalInstanceField(text,"pixelsuite_two_line_cell")))return chain.proceed();
+                if(!Boolean.TRUE.equals(Xp.getAdditionalInstanceField(text,"pixelsuite_two_line_cell"))){Object result=chain.proceed();if(display==0)labelRoom(text);return result;}
                 boolean centered=(Boolean)get(text,"mCenterVertically");set(text,"mCenterVertically",false);
                 int height=View.MeasureSpec.getSize(((Number)chain.getArgs().get(1)).intValue());
                 android.graphics.Paint.FontMetrics metrics=text.getPaint().getFontMetrics();
@@ -366,7 +445,7 @@ final class LauncherFeatures {
                     if (!Boolean.TRUE.equals(Xp.getAdditionalInstanceField(p.thisObject, "pixelsuite_full_rows"))) return;
                     int rows = ((Number) get(p.thisObject, "mMaxCountY")).intValue();
                     if (rows >= 4 && ((Number) get(p.thisObject, "mCountY")).intValue() < rows) set(p.thisObject, "mCountY", rows);
-                } catch (Throwable error) { }
+                } catch (Throwable error) { Health.caught(error); }
             }
         });
         for (Method m : type("folder.FolderPagedView").getDeclaredMethods()) {
@@ -471,7 +550,7 @@ final class LauncherFeatures {
                                 settleBeforeClose(opening);
                             }
                         }
-                        catch (Throwable error) { }
+                        catch (Throwable error) { Health.caught(error); }
                     }
                     final Integer previousPreview=activePreviewColor.get();
                     View animatedFolder=(View)get(chain.getThisObject(),"folder");
@@ -504,7 +583,7 @@ final class LauncherFeatures {
             if(delegate instanceof View&&styledPreview(((View)delegate).getTag()))p.setResult(FrostedSurface.closedFolderColor(((View)delegate).getContext()));
         }});
         Xp.hookAllMethods(type("folder.Folder"),"centerAboutIcon",new Xp.Callback(){protected void afterHookedMethod(Xp.Param p){
-            try{alignAboveDock((View)p.thisObject);}catch(Throwable error){}
+            try{alignAboveDock((View)p.thisObject);}catch (Throwable error) { Health.caught(error); }
         }});
     }
     static final int DOCK_GAP_DP = 28;
@@ -562,7 +641,7 @@ final class LauncherFeatures {
             Object manager = call(a, "getStateManager"), state = launcherState(manager);
             Object normal = type("LauncherState").getField("NORMAL").get(null), spring = type("LauncherState").getField("SPRING_LOADED").get(null);
             if (state == normal || state == spring) call(manager, "goToState", normal, false);
-        } catch (Throwable error) { }
+        } catch (Throwable error) { Health.caught(error); }
     }
 
     static final ThreadLocal<Boolean> folderDrop = new ThreadLocal<Boolean>();
@@ -591,7 +670,7 @@ final class LauncherFeatures {
                     } catch (Throwable ignored) { }
                 }
             });
-        } catch (Throwable error) { }
+        } catch (Throwable error) { Health.caught(error); }
     }
     static boolean isOpening(XposedInterface.Chain chain,View folder){
         List<Object> args=chain.getArgs();
@@ -709,7 +788,7 @@ final class LauncherFeatures {
                 Object inner=null;try{if(children!=null)inner=get(children,"mBorderSpace");}catch(Throwable ignored){}
                 if(inner instanceof Point&&inner!=space&&!inner.equals(border)){((Point)inner).set(border.x,border.y);((View)children).requestLayout();}
             }
-        }catch(Throwable error){}
+        }catch (Throwable error) { Health.caught(error); }
     }
     static int folderChrome(View folder,int pad,Activity a){
         if(folder==null)return 2*pad;
@@ -905,7 +984,7 @@ final class LauncherFeatures {
                     if (v < 1f) p.args[0] = Float.valueOf(1f);
                 }
             });
-        } catch (Throwable error) { }
+        } catch (Throwable error) { Health.caught(error); }
         try {
             Class<?> hint = Xp.findClass("com.android.quickstep.views.AllAppsEduView", loader);
             Xp.Callback skip = new Xp.Callback() { protected void beforeHookedMethod(Xp.Param p) { if (on(NO_SWIPE_HINT)) p.setResult(null); } };
@@ -921,12 +1000,12 @@ final class LauncherFeatures {
         if(Xp.hookAllMethods(type("popup.PopupContainerWithArrow"),"populateAndShowRows",noShortcuts).isEmpty())Xp.hookAllMethods(type("popup.PopupContainerWithArrow"),"showComposePopup",noShortcuts);
         Xp.hookAllMethods(type("popup.ArrowPopup"),"assignMarginsAndBackgrounds",new Xp.Callback(){protected void afterHookedMethod(Xp.Param p){
             if(p.args.length>0&&p.args[0]==p.thisObject&&type("popup.PopupContainer").isInstance(p.thisObject)&&!privateItem(get(p.thisObject,"itemInfo"))){
-                try{DrawerPopupLayout.compact((ViewGroup)p.thisObject);}catch(Throwable error){}
-                try{MenuFont.match((ViewGroup)p.thisObject);}catch(Throwable error){}
+                try{DrawerPopupLayout.compact((ViewGroup)p.thisObject);}catch (Throwable error) { Health.caught(error); }
+                try{MenuFont.match((ViewGroup)p.thisObject);}catch (Throwable error) { Health.caught(error); }
 
                 if(panelMenu(p.thisObject))FrostedSurface.popup((ViewGroup)p.thisObject);
                 else if(cardMenu(p.thisObject))ComposeMenu.cardHost((ViewGroup)p.thisObject,FrostedSurface.split((ViewGroup)p.thisObject));
-                try{if(Xp.getAdditionalInstanceField(p.thisObject,"pixelsuite_compact_menu")==null)PopupAbove.place((ViewGroup)p.thisObject);}catch(Throwable error){}
+                try{if(Xp.getAdditionalInstanceField(p.thisObject,"pixelsuite_compact_menu")==null&&!MenuSection.holds(p.thisObject)){PopupAbove.place((ViewGroup)p.thisObject);PopupAbove.settle((ViewGroup)p.thisObject);}}catch (Throwable error) { Health.caught(error); }
             }
         }});
 
@@ -950,9 +1029,9 @@ final class LauncherFeatures {
                 if (!type("popup.PopupContainer").isInstance(p.thisObject)) return;
                 final Object popup = p.thisObject; final Object info = get(popup, "itemInfo");
                 if (frosted() && !privateItem(info) && frostedMenu(popup)) openingUntil.put(popup, android.os.SystemClock.uptimeMillis() + 450);
-                if (info != null && type("model.data.FolderInfo").isInstance(info) && !DrawerFolders.isFolder(info)) { try { addHomeFolderRows(popup, info); } catch (Throwable error) { } return; }
+                if (info != null && type("model.data.FolderInfo").isInstance(info) && !DrawerFolders.isFolder(info)) { try { addHomeFolderRows(popup, info); } catch (Throwable error) { Health.caught(error); } return; }
 
-                if (searchWidget(popup)) { try { searchRows(popup); } catch (Throwable error) { } return; }
+                if (searchWidget(popup)) { try { searchRows(popup); } catch (Throwable error) { Health.caught(error); } return; }
                 if (widgetItem(info) && !ComposeMenu.active && SearchDock.widgetView(get(popup, "originalView"))) {
                     try {
                         ViewGroup box = (ViewGroup) get(popup, "systemShortcutContainer");
@@ -973,11 +1052,15 @@ final class LauncherFeatures {
                     ((ViewGroup)popup).addView(rows); set(popup,"systemShortcutContainer",rows);
                 }
                 if (rows.findViewWithTag("pixelsuite_create") != null || rows.findViewWithTag("pixelsuite_rename") != null || rows.findViewWithTag("pixelsuite_icon") != null) return;
+
+                if (Boolean.TRUE.equals(Xp.getAdditionalInstanceField(popup, "pixelsuite_rows_added"))) { Health.trace("LauncherFeatures", "menu: rows already added by the new menu path, not adding them again"); return; }
+                Xp.setAdditionalInstanceField(popup, "pixelsuite_rows_added", Boolean.TRUE);
                 if(on(DRAWER)||on(ICONS)||on(RENAME))moveBubbleAboveHome(rows);
                 appRows(popup, info, rows);
             }
         });
         Safe.run(() -> ComposeMenu.install());
+        Safe.run(() -> OptionsLook.install());
         Safe.run(() -> NavButtons.install(loader));
     }
 
@@ -1133,6 +1216,8 @@ final class LauncherFeatures {
     }
     static void addMenuRow(ViewGroup rows, String title, String tag, View.OnClickListener listener, boolean belowHome) {
         Context context = rows.getContext();
+
+        if (MenuOrder.hiddenOurs(context, tag)) return;
         int layout = context.getResources().getIdentifier("system_shortcut", "layout", context.getPackageName());
         View row = LayoutInflater.from(context).inflate(layout, rows, false);
         ((TextView)get(row,"mBubbleText")).setText(I18n.cs(title));

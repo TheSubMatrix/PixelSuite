@@ -1435,6 +1435,62 @@ final class WidgetPanel {
         }
     }
 
+    static final class HeaderPull extends FrameLayout {
+        private final Panel panel; private final int slop;
+        private float x0, y0; private boolean onTop, handing; private final int[] a = new int[2], b = new int[2];
+        HeaderPull(Context c, Panel panel) { super(c); this.panel = panel; slop = android.view.ViewConfiguration.get(c).getScaledTouchSlop(); }
+        private boolean pullable() {
+            ScrollView sc = panel.scroll;
+            if (!(sc instanceof BounceScroll) || ((BounceScroll) sc).pull == null) return false;
+            return sc.getScrollY() == 0 && !panel.wiggle && (panel.menu == null || !panel.menu.open);
+        }
+        private MotionEvent toScroll(MotionEvent e, int action, float x, float y) {
+            getLocationInWindow(a); panel.scroll.getLocationInWindow(b);
+            MotionEvent out = MotionEvent.obtain(e.getDownTime(), e.getEventTime(), action, x + a[0] - b[0], y + a[1] - b[1], e.getMetaState());
+            out.setSource(e.getSource());
+            return out;
+        }
+        @Override public boolean onInterceptTouchEvent(MotionEvent e) {
+            try {
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        handing = false; x0 = e.getX(); y0 = e.getY();
+                        View col = panel.column;
+                        onTop = col != null && col.getVisibility() == VISIBLE && y0 >= col.getTop() + col.getTranslationY() && y0 < col.getBottom() + col.getTranslationY();
+                        break;
+                    case MotionEvent.ACTION_MOVE: {
+                        if (!onTop || handing || e.getPointerCount() > 1) break;
+                        float dx = e.getX() - x0, dy = e.getY() - y0;
+                        if (dy > slop && dy > Math.abs(dx) && pullable()) {
+                            handing = true;
+                            Health.trace("FeedPull", "pull to search: a pull from the feed's top handed to the feed");
+                            MotionEvent down = toScroll(e, MotionEvent.ACTION_DOWN, x0, y0);
+                            panel.scroll.dispatchTouchEvent(down); down.recycle();
+                            MotionEvent move = toScroll(e, MotionEvent.ACTION_MOVE, e.getX(), e.getY());
+                            panel.scroll.dispatchTouchEvent(move); move.recycle();
+                            return true;
+                        }
+                        break;
+                    }
+                    case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL: onTop = false; break;
+                }
+            } catch (Throwable t) { handing = false; Health.caught(t); Health.problem("FeedPull", "pull from the feed's top not handed over", "a pull from the top of the Widgets feed couldn't be handed to the feed: " + t); }
+            return false;
+        }
+        @Override public boolean onTouchEvent(MotionEvent e) {
+            if (!handing) return false;
+            try {
+                int act = e.getActionMasked();
+                if (act == MotionEvent.ACTION_MOVE || act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
+                    MotionEvent m = toScroll(e, act, e.getX(), e.getY());
+                    panel.scroll.dispatchTouchEvent(m); m.recycle();
+                }
+                if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) { handing = false; onTop = false; }
+            } catch (Throwable t) { handing = false; Health.caught(t); }
+            return true;
+        }
+    }
+
     static final class Panel {
         final Context activity;
         float hub, own = 1f;
@@ -1598,7 +1654,7 @@ final class WidgetPanel {
             root.addView(bg, new FrameLayout.LayoutParams(-1, -1));
             look.background(bg);
 
-            content = new FrameLayout(c);
+            content = new HeaderPull(c, this);
             content.setClipChildren(false);
             root.addView(content, new FrameLayout.LayoutParams(-1, -1));
             FrameLayout area = content;
@@ -2332,7 +2388,6 @@ final class WidgetPanel {
                 return true;
             }
             try {
-
                 if (a == MotionEvent.ACTION_DOWN && sLock && panel.swinging() && panel.swing.target > 0f) { return false; }
 
                 if (a == MotionEvent.ACTION_DOWN && !sLock && panel.settle != null && panel.settle.isRunning() && panel.settleTarget <= 0f && !panel.pulling) { return false; }
@@ -2543,8 +2598,9 @@ final class WidgetPanel {
                             @Override protected void afterHookedMethod(Xp.Param p) {
                                 try {
                                     if (!(p.getResult() instanceof Map)) return;
-                                    boolean want = driverReady && feedWanted();
-                                    swipeOff = want;
+
+                                    boolean want = feedWanted();
+                                    swipeOff = want && driverReady;
                                     if (!want) return;
                                     Object hub = keys.getField("Communal").get(null);
                                     Map<Object, Object> kept = new java.util.LinkedHashMap<Object, Object>();
@@ -2756,6 +2812,7 @@ final class WidgetPanel {
             try {
                 Xp.hookAllMethods(cl.loadClass("com.android.systemui.statusbar.policy.KeyguardStateControllerImpl"), "notifyKeyguardState", new Xp.Callback() {
                     @Override protected void afterHookedMethod(Xp.Param p) {
+                        keyguardState = new java.lang.ref.WeakReference<Object>(p.thisObject);
                         if (p.args.length >= 2 && p.args[0] instanceof Boolean && p.args[1] instanceof Boolean) occluded = (Boolean) p.args[0] && (Boolean) p.args[1];
                         if (!occluded && shadeGone) MAIN.post(SHADE_BACK);
                     }
@@ -2811,6 +2868,8 @@ final class WidgetPanel {
         }
 
         static volatile boolean occluded;
+
+        static volatile java.lang.ref.WeakReference<Object> keyguardState;
         static Object barView, barIcons; static boolean barTheming, barDark;
         static boolean hubTouch, hubDown; static int hubX, hubY;
 
@@ -2988,19 +3047,33 @@ final class WidgetPanel {
             return false;
         }
 
+        static int touchFailed;
         static void hookDriver(ViewGroup root) {
             if (driverReady) return;
             for (Class<?> k = root.getClass(); k != null && k != ViewGroup.class && k != View.class; k = k.getSuperclass()) {
                 try { k.getDeclaredMethod("dispatchTouchEvent", MotionEvent.class); } catch (NoSuchMethodException none) { continue; }
                 Xp.hookAllMethods(k, "dispatchTouchEvent", new Xp.Callback() {
                     @Override protected void beforeHookedMethod(Xp.Param p) {
-                        try { ownTouch(p); } catch (Throwable t) { ownArmed = false; ownDriving = false; }
+                        try { ownTouch(p); } catch (Throwable t) {
+                            ownArmed = false; ownDriving = false;
+
+                            if (++touchFailed <= 3) { Health.caught(t); Health.problem("WidgetPanel", "lock feed touch failed", Health.clean(String.valueOf(t))); }
+                        }
                     }
                 });
                 driverReady = true;
                 return;
             }
         }
+
+        static boolean swipeTaken() {
+            if (swipeOff) return true;
+            if (!driverReady || !feedWanted()) return false;
+            swipeOff = true;
+            if (!lateSaid) { lateSaid = true; Health.trace("WidgetPanel", "lock feed: took the lock screen swipe after System UI started (Android built its swipes before the feed was ready)"); }
+            return true;
+        }
+        private static boolean lateSaid;
 
         static boolean onLockIdle() throws Throwable {
             if (stateOf == null) progress();
@@ -3071,6 +3144,7 @@ final class WidgetPanel {
         static String busyWhat;
         static volatile float ownLastX;
         static int pinGuard, sideGuard;
+        static final int PIN_TAP_DP = 24; static final long PIN_TAP_MS = 300;
         static volatile long udfpsCut;
         static float ownLastTowards;
 
@@ -3266,8 +3340,31 @@ final class WidgetPanel {
                 downFrom = null; downEvent = null;
             }
             int r = ownStep(e);
+            if (r != 0 && patternTouch) patternTaken(e, r);
             if (r == 1) p.setResult(Boolean.TRUE);
             else if (r == 2) p.args[0] = cancelOf(e);
+            else if (r == 3) { MotionEvent up = MotionEvent.obtain(e); up.offsetLocation(ownX0 - e.getRawX(), ownY0 - e.getRawY()); p.args[0] = up; }
+        }
+
+        static boolean patternTouch;
+
+        static boolean patternUnder(View v, float x, float y) {
+            try {
+                if (v.getVisibility() != View.VISIBLE || v.getWidth() <= 0 || v.getHeight() <= 0 || v.getAlpha() <= 0.01f || v instanceof Root) return false;
+                int[] at = new int[2]; v.getLocationOnScreen(at);
+                if (x < at[0] || y < at[1] || x >= at[0] + v.getWidth() || y >= at[1] + v.getHeight()) return false;
+                String n = v.getClass().getName();
+                if (n.contains("LockPatternView") || n.contains("KeyguardPatternView") || n.contains("PatternBouncer")) return true;
+                if (v instanceof ViewGroup) { ViewGroup g = (ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) if (patternUnder(g.getChildAt(i), x, y)) return true; }
+            } catch (Throwable ignored) { }
+            return false;
+        }
+
+        static void patternTaken(MotionEvent e, int r) {
+            try {
+                Health.problem("WidgetPanel", "pattern unlock touch taken", "the lock screen feed " + (r == 2 ? "cancelled" : "kept") + " a touch that started on the pattern unlock screen (action " + e.getActionMasked()
+                        + ", catching " + ownCatch + ", driving " + ownDriving + ", blocked " + ownBlock + "); drawing the pattern can fail");
+            } catch (Throwable ignored) { }
         }
 
         static MotionEvent cancelOf(MotionEvent e) {
@@ -3298,26 +3395,57 @@ final class WidgetPanel {
                     ownCatch = true; ownArmed = false;
                 } else {
                     busyWhat = null;
-                    ownArmed = panel != null && swipeOff && lead < 0f && !occluded && wrapper != null && onLockIdle() && !bouncerUp() && shadeExpansion() < 0.03f
+                    ownArmed = panel != null && swipeTaken() && lead < 0f && !occluded && wrapper != null && onLockIdle() && !bouncerUp() && shadeExpansion() < 0.03f
                             && !busyUnder(sceneRoot, e.getRawX(), e.getRawY());
                     ownOnSensor = ownArmed && onSensor(sceneRoot.getContext(), e.getRawX(), e.getRawY());
                     ownLastTowards = 0f;
                     ownForeign = ownArmed && ownEventAt - pilferAt < 300;
                 }
-                if (ownArmed || ownCatch) { ownVt = VelocityTracker.obtain(); track(e); }
-                pinGuard = !ownArmed && !ownCatch && panel != null && wrapper != null && bouncerUp() ? 1 : 0;
+                if (ownArmed || ownCatch) { ownVt = VelocityTracker.obtain(); track(e); missWhy = null; missMoved = false; }
+                else noteUnarmed(e, panel);
+
+                pinGuard = !ownArmed && !ownCatch && panel != null && wrapper != null && bouncerUp() && !patternLock(sceneRoot.getContext()) ? 1 : 0;
                 sideGuard = pinGuard == 0 && !ownCatch && !ownBlock && panel != null && wrapper != null && lead < 0f && panel.progress <= 0.01f && !occluded
                         && onLockIdle() && shadeExpansion() < 0.03f && !busyUnder(sceneRoot, e.getRawX(), e.getRawY()) && !pagerUnder(sceneRoot, e.getRawX(), e.getRawY()) ? 1 : 0;
-                try { } catch (Throwable ignored) { }
+
+                try {
+                    Context pc = sceneRoot.getContext();
+                    patternTouch = (panel == null || panel.progress <= 0.01f) && (bouncerUp() || patternUnder(sceneRoot, e.getRawX(), e.getRawY())) && patternLock(pc);
+                    if (patternTouch) {
+                        if (ownArmed || pinGuard != 0 || sideGuard != 0) Health.trace("WidgetPanel", "lock feed: touch starts on the pattern unlock screen, left alone");
+                        ownArmed = false; ownOnSensor = false; pinGuard = 0; sideGuard = 0;
+                    }
+                } catch (Throwable t) { patternTouch = false; Health.caught(t); }
                 return out;
             }
+
             if (pinGuard != 0 && !ownArmed && !ownCatch && !ownDriving) {
-                if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) { boolean was = pinGuard == 2; pinGuard = 0; return was ? Math.max(out, 1) : out; }
+                if (a == MotionEvent.ACTION_POINTER_DOWN && pinGuard != 2) { pinGuard = 0; return out; }
+                float px = Math.abs(e.getRawX() - ownX0), py = Math.abs(e.getRawY() - ownY0);
+                long held = e.getEventTime() - e.getDownTime();
+                if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                    int was = pinGuard; pinGuard = 0;
+                    if (was == 2) return Math.max(out, 1);
+                    if (was == 3 && a == MotionEvent.ACTION_UP) {
+                        float lim = dp(sceneRoot.getContext(), PIN_TAP_DP);
+                        if (held <= PIN_TAP_MS && px <= lim && py <= lim) {
+                            Health.trace("WidgetPanel", "lock feed: sideways tap on the unlock screen kept (" + Math.round(px / dp(sceneRoot.getContext(), 1)) + " dp, " + held + " ms)");
+                            return 3;
+                        }
+                        releasePinKeys(); Health.trace("WidgetPanel", "lock feed: sideways move on the unlock screen held back");
+                        return 2;
+                    }
+                    return out;
+                }
                 if (pinGuard == 2) return Math.max(out, 1);
                 if (a == MotionEvent.ACTION_MOVE) {
-                    float px = Math.abs(e.getRawX() - ownX0), py = Math.abs(e.getRawY() - ownY0), ps = dp(sceneRoot.getContext(), 8);
+                    float ps = dp(sceneRoot.getContext(), 8);
+                    if (pinGuard == 3) {
+                        if (held > PIN_TAP_MS || px > dp(sceneRoot.getContext(), PIN_TAP_DP)) { pinGuard = 2; releasePinKeys(); Health.trace("WidgetPanel", "lock feed: sideways move on the unlock screen held back"); return 2; }
+                        return Math.max(out, 1);
+                    }
                     if (py > ps && py >= px) pinGuard = 0;
-                    else if (px > ps && px > py) { pinGuard = 2; releasePinKeys(); return 2; }
+                    else if (px > ps && px > py) { pinGuard = 3; return Math.max(out, 1); }
                 }
             }
             if (sideGuard != 0 && !ownCatch && !ownDriving) {
@@ -3331,6 +3459,7 @@ final class WidgetPanel {
             }
             if (!ownArmed && !ownCatch && !ownDriving) {
                 if (ownBlock) { out = Math.max(out, 1); if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) ownBlock = false; }
+                if (missWhy != null) try { watchMiss(e, a); } catch (Throwable t) { missWhy = null; }
                 return out;
             }
             track(e);
@@ -3393,7 +3522,62 @@ final class WidgetPanel {
             return out;
         }
 
+        static String missWhy; static boolean missMoved; static int missRun, missSaid, missHealed;
+
+        static void noteUnarmed(MotionEvent e, Panel panel) {
+            missWhy = null; missMoved = false;
+            if (panel == null || wrapper == null || sceneRoot == null) return;
+            boolean idle;
+            try { idle = onLockIdle(); } catch (Throwable t) { missWhy = "lock screen state unreadable (" + t.getClass().getSimpleName() + ")"; return; }
+            if (!idle || bouncerUp() || shadeExpansion() >= 0.03f || panel.progress > 0.01f) return;
+            if (busyUnder(sceneRoot, e.getRawX(), e.getRawY())) return;
+            StringBuilder why = new StringBuilder();
+            if (!swipeOff) {
+                boolean wanted = driverReady && feedWanted();
+                if (wanted) { swipeOff = true; healed("the stock swipe flag was off though the feed is on"); }
+                else why.append(driverReady ? "the feed isn't wanted" : "touch driver not placed");
+            }
+            if (lead >= 0f) {
+                if (!leadHold && !leadMoving()) { healed("a feed position was left from an earlier swipe (" + lead + ")"); lead = -1f; }
+                else why.append(why.length() > 0 ? ", " : "").append(leadHold ? "feed held open" : "feed still moving");
+            }
+            if (occluded) {
+                Boolean stock = null;
+                try {
+                    Object ks = keyguardState == null ? null : keyguardState.get();
+                    if (ks != null) stock = (Boolean) ks.getClass().getMethod("isOccluded").invoke(ks);
+                } catch (Throwable ignored) { }
+                if (Boolean.FALSE.equals(stock)) { occluded = false; healed("the lock screen was still marked as covered by an app after it was uncovered"); }
+                else why.append(why.length() > 0 ? ", " : "").append("lock screen marked as covered by an app" + (stock == null ? " (Android's own state unreadable)" : ""));
+            }
+            if (why.length() > 0) { missWhy = why.toString(); return; }
+
+            ownArmed = true;
+            ownOnSensor = onSensor(sceneRoot.getContext(), e.getRawX(), e.getRawY());
+            ownLastTowards = 0f;
+            ownForeign = ownEventAt - pilferAt < 300;
+            ownVt = VelocityTracker.obtain(); track(e);
+        }
+
+        static void healed(String what) {
+            Health.trace("WidgetPanel", "lock feed: put right: " + what);
+            if (++missHealed <= 3) Health.problem("WidgetPanel", "lock feed was stuck", what + " (put right; the feed opens again)");
+        }
+
+        static void watchMiss(MotionEvent e, int a) {
+            Context c = sceneRoot.getContext();
+            float dx = e.getRawX() - ownX0, dy = e.getRawY() - ownY0;
+            float towards = lockRight(c) ? -dx : dx;
+            if (a == MotionEvent.ACTION_MOVE && towards >= dp(c, 64) && Math.abs(dx) >= 1.5f * Math.abs(dy)) missMoved = true;
+            if (a != MotionEvent.ACTION_UP && a != MotionEvent.ACTION_CANCEL) return;
+            String why = missWhy; boolean moved = missMoved; missWhy = null; missMoved = false;
+            if (!moved) return;
+            if (++missSaid <= 40) Health.trace("WidgetPanel", "lock feed: a swipe towards the feed didn't open it: " + why);
+            if (++missRun == 2) Health.problem("WidgetPanel", "lock feed doesn't open", why);
+        }
+
         static void setLead(float v) {
+            if (v >= 0.98f) missRun = 0;
             lead = v;
             try { follow(); } catch (Throwable t) { Log.w("lock lead", t); }
         }
@@ -3651,6 +3835,24 @@ final class WidgetPanel {
 
         static volatile boolean fpHeldBack;
         static final java.util.WeakHashMap<Object, Object> pinPresses = new java.util.WeakHashMap<Object, Object>();
+
+        private static long patternAt; private static boolean patternIs;
+
+        static boolean patternLock(Context c) {
+            long now = android.os.SystemClock.uptimeMillis();
+            if (patternAt != 0 && now - patternAt < 5000) return patternIs;
+            boolean is = false;
+            try {
+                Class<?> k = Class.forName("com.android.internal.widget.LockPatternUtils", false, c.getClassLoader());
+                Object utils = k.getConstructor(Context.class).newInstance(c);
+                int user = (Integer) Class.forName("android.app.ActivityManager").getMethod("getCurrentUser").invoke(null);
+                try { is = ((Integer) k.getMethod("getCredentialTypeForUser", int.class).invoke(utils, user)) == 1;  }
+                catch (NoSuchMethodException older) { is = (Boolean) k.getMethod("isLockPatternEnabled", int.class).invoke(utils, user); }
+            } catch (Throwable t) { Health.trace("WidgetPanel", "lock feed: couldn't read the lock type: " + t); }
+            if (is != patternIs || patternAt == 0) Health.trace("WidgetPanel", "lock feed: unlock screen guard " + (is ? "off (pattern lock)" : "on (PIN or password)"));
+            patternIs = is; patternAt = now;
+            return is;
+        }
 
         static void releasePinKeys() {
             java.util.Map<Object, Object> open;

@@ -48,10 +48,10 @@ final class ScopePanel {
  }
  private static String purpose(String id,String title,String name){
   if(NavButtons.KEY.equals(id)&&"Gboard".equals(name))return "Moves the keyboard dismiss button to the far right while Navigation buttons is enabled. Restart your keyboard after adding this scope.";
-  if(NavButtons.KEY.equals(id)&&"Pixel Launcher".equals(name))return "Adds navigation buttons beside the gesture bar. After the module update, restart Pixel Launcher once; button choices then apply live.";
+  if(NavButtons.KEY.equals(id)&&"Pixel launcher".equals(name))return "Adds navigation buttons beside the gesture bar. After the module update, restart Pixel launcher once; button choices then apply live.";
   if("themes".equals(id)||SuperDark.KEY.equals(id)){
    if("Settings".equals(name)||"Settings Services".equals(name)||"Wallpaper & style".equals(name)||"Permission Controller".equals(name)||"Digital Wellbeing".equals(name)||"Pixel Troubleshooting".equals(name)||"Personal Safety".equals(name))return "Frosted Glass soft scrolling edges on screens opened from Android Settings, including their supported sub-pages. Follows light, dark and Super Dark. Enable this scope in LSPosed and restart the app or reboot.";
-   if("Pixel Launcher".equals(name))return "Applies launcher icons, folders and menus, plus the frosted soft edge behind the app drawer search area. The drawer effect is active only with Frosted Glass.";
+   if("Pixel launcher".equals(name))return "Applies launcher icons, folders and menus, plus the frosted soft edge behind the app drawer search area. The drawer effect is active only with Frosted Glass.";
   }
   if("IMS Stack".equals(name))return "Keeps incoming calls quiet through the Pixel calling stack while Do Not Annoy is on.";
   if("Phone Services".equals(name))return "Declines incoming calls for Do Not Annoy when the Pixel calling-stack path is unavailable.";
@@ -59,9 +59,10 @@ final class ScopePanel {
   if("Google".equals(name))return "google_app".equals(id)?"Removes sponsored cards and their empty space from the Google feed.":SuperDark.KEY.equals(id)?"Applies Super Dark to the Google app and feed.":"Shows customized app names and icons in home-screen Google search.";
   if("Phone".equals(name))return "Enables call recording and its controls in the Google Phone app.";
   if("Pixel watch".equals(name))return "Enables QR-code eSIM setup in the Pixel Watch phone app.";
+  if("Pixel camera".equals(name))return "Keeps your manual settings when you reopen the camera.";
   if("Share sheet".equals(name))return "Reorders pinned sharing apps and adds hidden-app and contact folders to Android's share sheet.";
   if("Play Store".equals(name))return "Keeps selected apps on their current version by blocking their Play Store updates.";
-  if("Pixel Launcher".equals(name))return "privacy".equals(id)?"Locks apps and folders, shows padlock badges, and protects locked apps in recents.":"Enables "+(I18n.on()?title:title.toLowerCase(java.util.Locale.ROOT))+" in Pixel Launcher.";
+  if("Pixel launcher".equals(name))return "privacy".equals(id)?"Locks apps and folders, shows padlock badges, and protects locked apps in recents.":"Enables "+(I18n.on()?title:title.toLowerCase(java.util.Locale.ROOT))+" in Pixel launcher.";
   if("Pixel Studio".equals(name))return "themes".equals(id)||SuperDark.KEY.equals(id)?"Matches screenshot-editor menus and controls to your chosen theme and surface style.":"Adds Doodles and cropping tools to the screenshot editor.";
   if("Google Photos".equals(name))return "themes".equals(id)||SuperDark.KEY.equals(id)?"Matches photo-editor menus and controls to your chosen theme and surface style.":"share_menu".equals(id)?"Matches Photos' share-page colors to the share sheet.":"Adds editable Doodles to the photo editor.";
   if("Settings Services".equals(name))return "Applies Super Dark to Settings search.";
@@ -74,6 +75,7 @@ final class ScopePanel {
   if("External Storage".equals(name))return "Opens folders with thousands of files quickly, in every app, without empty folders after going back. Reboot after adding this scope.";
   if("Chrome".equals(name))return "Removes supported empty ad boxes from web pages opened in Chrome.";
   if("System UI".equals(name)&&"launcher".equals(id))return "Places toast messages at the top, middle or stock bottom position. Changes apply to the next toast.";
+  if("System UI".equals(name)&&Feature.TAP_CHECK.equals(id))return "Keeps your PIN taps from turning the screen off.";
   if("System UI".equals(name))return "buttons".equals(id)||Feature.VOLDOWN_CAMERA.equals(id)?"Opens the camera from the volume-down shortcut.":"privacy".equals(id)?"Shows fingerprint and PIN prompts for locked apps and folders.":"miscellaneous".equals(id)?"Keeps screenshots ready for faster capture.":"recents".equals(id)?"Fades the status bar while recent apps are viewed in landscape.":"gestures".equals(id)?"Provides cleaner screen-recording controls.":"Matches system menus and messages to your chosen theme and surface style.";
   if("System Framework".equals(name)&&"otp".equals(id))return "Reads one-time codes from notifications as they arrive.";
   if("System Framework".equals(name))return "buttons".equals(id)?"Detects power-button and volume-down double presses for the flashlight and camera shortcuts.":Feature.FLASHLIGHT.equals(id)?"Toggles the flashlight with a double press of the power button.":Feature.VOLDOWN_CAMERA.equals(id)?"Detects volume-down double presses while the screen is off.":"privacy".equals(id)?"Requires authentication before opening protected apps or uninstalling, disabling or pausing them.":"google_dialer".equals(id)?"Keeps calls responsive while recordings are saved.":"ota_blocker".equals(id)||"blockers".equals(id)?"Blocks system update installation and protects factory reset.":"miscellaneous".equals(id)?"Allows secure-screen capture, hides accessibility and debugging status from apps, and provides the FPS counter.":"Handles wake, sleep and screenshot gestures in Android's system process.";

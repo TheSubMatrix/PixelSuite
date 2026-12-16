@@ -67,7 +67,7 @@ final class GoogleFeedAds {
             }
             Xp.hookAllMethods(sLithoView, "onMeasure", new Xp.Callback() {
                 @Override protected void afterHookedMethod(Xp.Param p) {
-                    try { measured((View) p.thisObject); } catch (Throwable error) { }
+                    try { measured((View) p.thisObject); } catch (Throwable error) { Health.caught(error); }
                 }
             });
         } catch (Throwable error) { return; }
@@ -256,5 +256,4 @@ final class GoogleFeedAds {
         if (lp instanceof ViewGroup.MarginLayoutParams) { ((ViewGroup.MarginLayoutParams) lp).topMargin = was[1]; ((ViewGroup.MarginLayoutParams) lp).bottomMargin = was[2]; }
         item.post(new Runnable() { public void run() { item.requestLayout(); } });
     }
-
 }

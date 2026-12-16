@@ -75,7 +75,6 @@ final class TileAdd {
         } });
     }
 
-
     private static boolean resolve() throws Exception {
         if (sMake != null && sIts != null && sFactory != null) return true;
         Object listener = sChromeListener.get();
@@ -188,7 +187,6 @@ final class TileAdd {
             @Override protected void afterHookedMethod(Xp.Param p) {
                 if (sInAdd <= 0 || !Boolean.FALSE.equals(p.getResult())) return;
                 p.setResult(Boolean.TRUE);
-
             }
         };
         for (Class<?> k : classes)
@@ -218,5 +216,4 @@ final class TileAdd {
         }
         return out;
     }
-
 }
